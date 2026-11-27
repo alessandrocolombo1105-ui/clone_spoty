@@ -1,0 +1,50 @@
+<div class="auth">
+  <section class="art" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="grain"></div>
+
+    <div class="art-inner">
+      <div class="brand">
+        <span class="brand-mark"><app-icon name="music" [size]="18" /></span>
+        {{ appName }}
+      </div>
+
+      <div class="copy">
+        <h2>La tua musica,<br /><em>sempre con te.</em></h2>
+        <p>Carica i tuoi MP3, raccoglili in un'unica libreria e ascoltali quando vuoi, da qualsiasi dispositivo.</p>
+      </div>
+
+      <div class="now-playing">
+        <div class="np-cover"><app-icon name="music" [size]="20" /></div>
+        <div class="np-meta">
+          <span class="np-title">Midnight Drive</span>
+          <span class="np-artist">Neon Waves</span>
+        </div>
+        <span class="eq"><i></i><i></i><i></i></span>
+        <div class="np-bar"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-top">
+      <div class="brand mobile-brand">
+        <span class="brand-mark"><app-icon name="music" [size]="16" /></span>
+        {{ appName }}
+      </div>
+      <app-theme-toggle />
+    </header>
+
+    <div class="card">
+      <h1>{{ heading() }}</h1>
+      @if (subheading()) {
+        <p class="sub">{{ subheading() }}</p>
+      }
+      <ng-content />
+    </div>
+
+    <footer class="legal">© {{ year }} {{ appName }} · Progetto didattico</footer>
+  </section>
+</div>
