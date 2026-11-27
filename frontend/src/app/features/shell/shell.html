@@ -18,11 +18,13 @@
         <span>Libreria</span>
         <span class="count">{{ library.songs().length }}</span>
       </a>
-      <a routerLink="/liked" routerLinkActive="active" class="nav-link">
-        <app-icon name="heart" [size]="19" />
-        <span>Preferiti</span>
-        <span class="count">{{ library.liked().length }}</span>
-      </a>
+      @if (favoritesEnabled) {
+        <a routerLink="/liked" routerLinkActive="active" class="nav-link">
+          <app-icon name="heart" [size]="19" />
+          <span>Preferiti</span>
+          <span class="count">{{ library.liked().length }}</span>
+        </a>
+      }
     </nav>
 
     <button type="button" class="btn btn-primary btn-block upload-btn" (click)="upload.open()">
@@ -59,9 +61,11 @@
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="btn-icon" aria-label="Libreria">
           <app-icon name="library" [size]="19" />
         </a>
-        <a routerLink="/liked" routerLinkActive="active" class="btn-icon" aria-label="Preferiti">
-          <app-icon name="heart" [size]="19" />
-        </a>
+        @if (favoritesEnabled) {
+          <a routerLink="/liked" routerLinkActive="active" class="btn-icon" aria-label="Preferiti">
+            <app-icon name="heart" [size]="19" />
+          </a>
+        }
         <button type="button" class="btn-icon" (click)="upload.open()" aria-label="Carica brani">
           <app-icon name="upload" [size]="19" />
         </button>

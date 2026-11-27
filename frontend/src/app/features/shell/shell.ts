@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { APP_NAME } from '../../core/config';
+import { APP_NAME, FAVORITES_ENABLED } from '../../core/config';
 import { LibraryService } from '../../core/library/library.service';
 import { PlayerService } from '../../core/player/player.service';
 import { UploadService } from '../../core/ui/upload.service';
@@ -36,6 +36,7 @@ export class Shell implements OnInit {
   protected readonly upload = inject(UploadService);
 
   protected readonly appName = APP_NAME;
+  protected readonly favoritesEnabled = FAVORITES_ENABLED;
   protected readonly formatBytes = formatBytes;
   protected readonly menuOpen = signal(false);
   protected readonly dragging = signal(false);

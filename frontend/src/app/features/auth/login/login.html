@@ -8,23 +8,21 @@
     }
 
     <div class="field">
-      <label for="email">Email</label>
+      <label for="email">Email o username</label>
       <div class="input-wrap">
         <app-icon name="mail" [size]="18" />
         <input
           id="email"
           class="input"
-          type="email"
+          type="text"
           formControlName="email"
-          autocomplete="email"
+          autocomplete="username"
           placeholder="nome@esempio.com"
           [class.invalid]="invalid('email')"
         />
       </div>
       @if (invalid('email')) {
-        <span class="field-error">
-          {{ form.controls.email.hasError('required') ? 'Inserisci la tua email' : 'Email non valida' }}
-        </span>
+        <span class="field-error">Inserisci la tua email o il tuo username</span>
       }
     </div>
 

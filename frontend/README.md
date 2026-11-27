@@ -29,36 +29,35 @@ npm test           # unit test (Vitest)
 npm run build
 ```
 
-## Backend finto (mock)
+## Backend
 
-Finché il backend non è pronto, `src/environments/environment.ts` ha `useMockApi: true`:
-utenti, brani (file MP3 compresi) e preferiti vengono salvati nel browser con **IndexedDB**,
-quindi restano disponibili tra un accesso e l'altro. Al primo accesso la libreria è vuota.
+Di default il frontend usa il backend vero (`../backend`): in sviluppo `npm start` inoltra `/api`
+a `http://localhost:3000`, in Docker lo fa nginx.
 
-Per collegare il backend vero basta impostare `useMockApi: false`.
+Per lavorare solo sull'interfaccia senza avviare backend e database, in
+`src/environments/environment.ts` si può mettere `useMockApi: true`: utenti e brani vengono
+salvati nel browser con IndexedDB (le password sono hashate con SHA-256 solo per il mock).
 
-> Il mock serve solo per lo sviluppo: le password sono hashate con SHA-256 lato browser,
-> il backend reale dovrà usare bcrypt (come previsto nello schema del database).
+## Rotte del backend usate dal frontend
 
-## Contratto API previsto
+Tutte sotto `/api`; quelle protette richiedono `Authorization: Bearer <token>`.
 
-Tutte le rotte sono sotto `/api`. Le rotte protette richiedono `Authorization: Bearer <token>`.
-I campi possono arrivare in camelCase o snake_case (vedi `core/api/mappers.ts`).
+| Metodo | Rotta                          | Uso nel frontend                                                    |
+| ------ | ------------------------------ | ------------------------------------------------------------------- |
+| POST   | `/api/auth/register`           | registrazione → `{ token, user }`                                   |
+| POST   | `/api/auth/login`              | login con email **o** username → `{ token, user }`                  |
+| GET    | `/api/songs?mine=true`         | libreria dell'utente (paginata con `limit`/`offset`, max 100)      |
+| POST   | `/api/songs`                   | upload `multipart/form-data`: `file`, `title`, `artist`, `album?`, `genre?`, `durationSeconds?` (max 20 MB) |
+| DELETE | `/api/songs/:id`               | eliminazione (solo i propri brani)                                  |
+| GET    | `/api/songs/:id/stream?token=` | riproduzione diretta con supporto Range; conta anche l'ascolto      |
 
-| Metodo | Rotta                     | Body / risposta                                                             |
-| ------ | ------------------------- | --------------------------------------------------------------------------- |
-| POST   | `/api/auth/register`      | `{ username, email, password }` → `{ token, user }`                         |
-| POST   | `/api/auth/login`         | `{ email, password }` → `{ token, user }`                                   |
-| GET    | `/api/auth/me`            | → `user`                                                                    |
-| GET    | `/api/songs`              | → `Song[]` dell'utente, con `liked: boolean`                                |
-| POST   | `/api/songs`              | `multipart/form-data`: `file`, `title`, `artist`, `album?`, `genre?`, `durationSeconds?`, `cover?` → `Song` |
-| DELETE | `/api/songs/:id`          | —                                                                           |
-| PUT    | `/api/songs/:id/like`     | aggiunge ai preferiti                                                       |
-| DELETE | `/api/songs/:id/like`     | rimuove dai preferiti                                                       |
-| POST   | `/api/songs/:id/play`     | incrementa `play_count` / scrive `play_history`                             |
-| GET    | `/api/songs/:id/stream`   | file `audio/mpeg`                                                           |
+Errori: status HTTP + `{ "error": "testo leggibile" }`, mostrato all'utente. `401` → logout automatico.
 
-Errori: status HTTP + `{ "message": "testo leggibile" }` (mostrato all'utente). `401` → logout automatico.
+### Preferiti
+
+Il database ha la tabella `favorites` ma il backend non espone ancora le rotte, quindi cuori e
+pagina Preferiti sono nascosti. Quando il backend avrà `PUT/DELETE /api/songs/:id/like` e il campo
+`liked` nei brani, basta impostare `features.favorites: true` in `environment.ts`.
 
 ## Struttura
 
