@@ -20,11 +20,12 @@ body {
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.5;
-  font-feature-settings: 'cv11', 'ss01';
+  letter-spacing: -0.006em;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow: hidden;
 }
 
@@ -34,6 +35,7 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
 }
 
 button {
@@ -52,27 +54,28 @@ a {
 }
 
 img,
-svg {
+svg,
+canvas {
   display: block;
 }
 
 h1,
 h2,
 h3 {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--amb-1) 35%, transparent);
   color: var(--text);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--amb-1);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 * {
@@ -80,11 +83,83 @@ h3 {
   scrollbar-color: var(--surface-3) transparent;
 }
 
-// Transizione del cambio tema (View Transitions API, se supportata).
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.serif {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+// Testo con il gradiente ambientale del brano
+.gradient-text {
+  background: linear-gradient(100deg, var(--text) 0%, var(--text) 35%, var(--amb-1) 60%, var(--amb-2) 80%, var(--amb-3));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 9s ease-in-out infinite alternate;
+}
+
+@keyframes gradient-pan {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border-strong), 0 1px 0 var(--border-strong);
+}
+
+// Cambio pagina: dissolvenza rapida (View Transitions API)
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.35s;
+  animation-duration: 0.28s;
   animation-timing-function: var(--ease);
+}
+
+// Cambio tema: cerchio che si espande dal punto in cui si è cliccato
+:root.theme-reveal::view-transition-old(root) {
+  animation: none;
+}
+
+:root.theme-reveal::view-transition-new(root) {
+  animation: theme-reveal 0.75s var(--ease);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+}
+
+// Entrata a cascata degli elementi di una lista (usa --i come indice)
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    filter: blur(4px);
+  }
 }
 
 .sr-only {
@@ -101,6 +176,7 @@ h3 {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
