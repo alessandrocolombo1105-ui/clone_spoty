@@ -138,17 +138,19 @@ INSERT INTO playlists (name, description, is_public, user_id) VALUES
 ('Studio',              'Concentrazione massima',         FALSE, 3),
 ('Relax serale',        NULL,                             FALSE, 4);
 
+-- Playlist e preferiti contengono solo brani caricati dallo stesso utente
+-- (mario: 1-2, giulia: 3-5, luca: 6-8, test_user: 9-10)
 INSERT INTO playlist_songs (playlist_id, song_id, position) VALUES
-(1, 1, 1), (1, 3, 2), (1, 6, 3),
-(2, 3, 1), (2, 4, 2), (2, 7, 3),
-(3, 8, 1), (3, 9, 2), (3, 5, 3),
-(4, 10, 1), (4, 5, 2), (4, 9, 3);
+(1, 1, 1), (1, 2, 2),
+(2, 3, 1), (2, 4, 2), (2, 5, 3),
+(3, 8, 1), (3, 6, 2),
+(4, 10, 1), (4, 9, 2);
 
 INSERT INTO favorites (user_id, song_id) VALUES
-(1, 3), (1, 6), (1, 8),
-(2, 1), (2, 4),
-(3, 8), (3, 10),
-(4, 2), (4, 5), (4, 7);
+(1, 1),
+(2, 3), (2, 4),
+(3, 6), (3, 8),
+(4, 9);
 
 INSERT INTO play_history (user_id, song_id, played_at) VALUES
 (1, 3, NOW() - INTERVAL '2 hours'),
