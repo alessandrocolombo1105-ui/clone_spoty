@@ -1,0 +1,22 @@
+{
+  "name": "clone-spoty-backend",
+  "version": "1.0.0",
+  "description": "Backend Node/Express per Clone Spoty: auth JWT, upload e streaming di file .mp3 su PostgreSQL",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.0",
+    "pg": "^8.13.0"
+  }
+}
