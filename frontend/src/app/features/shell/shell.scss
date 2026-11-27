@@ -302,7 +302,7 @@
   animation-delay: var(--enter-delay, 0s);
 }
 
-// Sfondo liquido "melmoso" che compare solo intorno al cursore
+// Sfondo "fango" liquido: il cursore lo sposta e lo mescola come un dito
 .liquid-wrap {
   position: absolute;
   inset: 0;
@@ -312,9 +312,17 @@
   animation: liquid-in 1.6s var(--ease) backwards;
   animation-delay: var(--enter-delay, 0s);
 
-  app-liquid {
+  app-mud {
     position: absolute;
     inset: 0;
+  }
+
+  // Velo per la leggibilità del testo sopra
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--mud-veil);
   }
 }
 
