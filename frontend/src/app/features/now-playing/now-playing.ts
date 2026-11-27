@@ -6,6 +6,7 @@ import { formatDuration } from '../../core/utils/format';
 import { Cover } from '../../shared/cover/cover';
 import { Icon } from '../../shared/icon/icon';
 import { MagneticDirective, TiltDirective } from '../../shared/interactions/tilt.directive';
+import { Liquid } from '../../shared/liquid/liquid';
 import { SeekBar } from '../../shared/seek-bar/seek-bar';
 import { Visualizer } from '../../shared/visualizer/visualizer';
 
@@ -15,7 +16,7 @@ import { Visualizer } from '../../shared/visualizer/visualizer';
  */
 @Component({
   selector: 'app-now-playing',
-  imports: [Icon, Cover, SeekBar, Visualizer, TiltDirective, MagneticDirective],
+  imports: [Icon, Cover, SeekBar, Visualizer, TiltDirective, MagneticDirective, Liquid],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './now-playing.html',
   styleUrl: './now-playing.scss',

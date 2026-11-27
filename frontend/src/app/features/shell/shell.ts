@@ -8,11 +8,13 @@ import { PlayerService } from '../../core/player/player.service';
 import { PlaylistActions } from '../../core/playlists/playlist-actions.service';
 import { PlaylistService } from '../../core/playlists/playlist.service';
 import { LayoutService } from '../../core/ui/layout.service';
+import { PortalService } from '../../core/ui/portal.service';
 import { UploadService } from '../../core/ui/upload.service';
 import { formatBytes, initials } from '../../core/utils/format';
 import { AmbientBackground } from '../../shared/ambient-background/ambient-background';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { Icon } from '../../shared/icon/icon';
+import { Liquid } from '../../shared/liquid/liquid';
 import { PlaylistDialog } from '../../shared/playlist-dialog/playlist-dialog';
 import { ThemeToggle } from '../../shared/theme-toggle/theme-toggle';
 import { CommandPalette } from '../command-palette/command-palette';
@@ -43,6 +45,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
     AmbientBackground,
     NowPlaying,
     CommandPalette,
+    Liquid,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
@@ -60,6 +63,7 @@ export class Shell implements OnInit {
   protected readonly playlists = inject(PlaylistService);
   protected readonly playlistActions = inject(PlaylistActions);
   protected readonly layout = inject(LayoutService);
+  private readonly portal = inject(PortalService);
 
   /** Id dei brani in libreria: i conteggi delle playlist ignorano i brani eliminati. */
   private readonly libraryIds = computed(() => new Set(this.library.songs().map((s) => s.id)));
@@ -76,6 +80,7 @@ export class Shell implements OnInit {
   );
 
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
+  private readonly liquidWrap = viewChild<ElementRef<HTMLElement>>('liquidWrap');
   private dragDepth = 0;
 
   ngOnInit(): void {
@@ -88,13 +93,22 @@ export class Shell implements OnInit {
     return playlist.songIds.filter((id) => ids.has(id)).length;
   }
 
+  /** Parallasse: lo sfondo liquido scorre più lentamente del contenuto e sfuma. */
+  protected onContentScroll(event: Event): void {
+    const top = (event.target as HTMLElement).scrollTop;
+    this.liquidWrap()?.nativeElement.style.setProperty('--scroll', String(Math.min(top, 1200)));
+  }
+
   protected onSearch(event: Event): void {
     this.library.query.set((event.target as HTMLInputElement).value);
   }
 
-  protected logout(): void {
+  protected logout(event: MouseEvent): void {
     this.menuOpen.set(false);
-    this.auth.logout();
+    void this.portal.play(
+      { title: 'A presto', subtitle: 'la musica resta qui ad aspettarti', origin: event.currentTarget as Element },
+      () => this.auth.logout(),
+    );
   }
 
   protected onKeydown(event: KeyboardEvent): void {

@@ -82,6 +82,8 @@
   </aside>
 
   <div class="main">
+    <div class="liquid-wrap" #liquidWrap aria-hidden="true"><app-liquid /></div>
+
     <header class="topbar">
       <a routerLink="/" class="brand mobile-only" aria-label="Libreria">
         <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
@@ -140,7 +142,7 @@
                   <span>{{ auth.user()?.email }}</span>
                 </div>
               </div>
-              <button type="button" class="menu-item" role="menuitem" (click)="logout()">
+              <button type="button" class="menu-item" role="menuitem" (click)="logout($event)">
                 <app-icon name="logout" [size]="17" /> Esci
               </button>
             </div>
@@ -149,7 +151,7 @@
       </div>
     </header>
 
-    <main class="content">
+    <main class="content" (scroll)="onContentScroll($event)">
       <router-outlet />
     </main>
   </div>

@@ -4,9 +4,8 @@
       @if (s.coverUrl) {
         <img [src]="s.coverUrl" alt="" />
       }
-      <span class="glow g1"></span>
-      <span class="glow g2"></span>
-      <span class="glow g3"></span>
+      <app-liquid class="np-liquid" [speed]="1.3" [scale]="0.8" [quality]="0.4" [dark]="true" />
+      <span class="np-veil"></span>
       <span class="np-grain"></span>
     </div>
 
