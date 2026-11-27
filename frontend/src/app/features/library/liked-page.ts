@@ -3,19 +3,24 @@ import { RouterLink } from '@angular/router';
 import { LibraryService, filterSongs } from '../../core/library/library.service';
 import { PlayerService } from '../../core/player/player.service';
 import { formatTotalDuration, songsLabel } from '../../core/utils/format';
+import { LayoutService } from '../../core/ui/layout.service';
 import { Icon } from '../../shared/icon/icon';
+import { MagneticDirective } from '../../shared/interactions/tilt.directive';
+import { CoverStack } from './cover-stack/cover-stack';
+import { SongGrid } from './song-grid/song-grid';
 import { SongList } from './song-list/song-list';
 import { SongListSkeleton } from './song-list/song-list-skeleton';
 
 @Component({
   selector: 'app-liked-page',
-  imports: [Icon, RouterLink, SongList, SongListSkeleton],
+  imports: [Icon, RouterLink, SongList, SongGrid, SongListSkeleton, CoverStack, MagneticDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './liked-page.html',
 })
 export class LikedPage {
   protected readonly library = inject(LibraryService);
   protected readonly player = inject(PlayerService);
+  protected readonly layout = inject(LayoutService);
 
   protected readonly songs = computed(() => filterSongs(this.library.liked(), this.library.query()));
   protected readonly countLabel = computed(() => songsLabel(this.library.liked().length));

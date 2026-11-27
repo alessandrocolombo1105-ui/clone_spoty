@@ -7,12 +7,14 @@ import { PlaylistActions } from '../../core/playlists/playlist-actions.service';
 import { PlaylistService } from '../../core/playlists/playlist.service';
 import { formatTotalDuration, songsLabel } from '../../core/utils/format';
 import { Icon } from '../../shared/icon/icon';
+import { MagneticDirective } from '../../shared/interactions/tilt.directive';
+import { CoverStack } from '../library/cover-stack/cover-stack';
 import { SongList } from '../library/song-list/song-list';
 import { SongListSkeleton } from '../library/song-list/song-list-skeleton';
 
 @Component({
   selector: 'app-playlist-page',
-  imports: [Icon, RouterLink, SongList, SongListSkeleton],
+  imports: [Icon, RouterLink, SongList, SongListSkeleton, CoverStack, MagneticDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './playlist-page.html',
 })

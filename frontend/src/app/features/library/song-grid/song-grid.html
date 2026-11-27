@@ -1,0 +1,37 @@
+<div class="grid">
+  @for (song of songs(); track song.id; let i = $index) {
+    @let current = isCurrent(song);
+    @let playing = current && player.isPlaying();
+    <article class="card" [class.current]="current" [style.--i]="i < 24 ? i : 24" (dblclick)="play(i)">
+      <div class="art" appTilt="12">
+        <app-cover [src]="song.coverUrl" [seed]="song.title + song.artist" [fluid]="true" />
+        <span class="shine"></span>
+        @if (playing) {
+          <span class="playing-badge"><span class="eq"><i></i><i></i><i></i></span></span>
+        }
+        <button
+          type="button"
+          class="card-play"
+          [class.visible]="current"
+          (click)="play(i)"
+          [attr.aria-label]="(playing ? 'Pausa ' : 'Riproduci ') + song.title"
+        >
+          <app-icon [name]="playing ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="22" />
+        </button>
+        <button
+          type="button"
+          class="card-like"
+          [class.on]="song.liked"
+          (click)="library.toggleLike(song)"
+          [attr.aria-label]="song.liked ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+        >
+          <app-icon name="heart" [filled]="song.liked" [size]="16" />
+        </button>
+      </div>
+      <div class="meta">
+        <span class="title" [title]="song.title">{{ song.title }}</span>
+        <span class="artist">{{ song.artist }}</span>
+      </div>
+    </article>
+  }
+</div>
