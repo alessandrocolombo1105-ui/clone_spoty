@@ -82,7 +82,7 @@
   </aside>
 
   <div class="main">
-    <div class="liquid-wrap" #liquidWrap aria-hidden="true"><app-liquid /></div>
+    <div class="liquid-wrap" aria-hidden="true"><app-liquid mode="cursor" [quality]="0.6" /></div>
 
     <header class="topbar">
       <a routerLink="/" class="brand mobile-only" aria-label="Libreria">
@@ -151,7 +151,7 @@
       </div>
     </header>
 
-    <main class="content" (scroll)="onContentScroll($event)">
+    <main class="content">
       <router-outlet />
     </main>
   </div>

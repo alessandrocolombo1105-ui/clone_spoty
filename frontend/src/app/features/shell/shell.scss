@@ -302,34 +302,19 @@
   animation-delay: var(--enter-delay, 0s);
 }
 
-// Sfondo liquido dietro barra in alto e intestazione della pagina
+// Sfondo liquido "melmoso" che compare solo intorno al cursore
 .liquid-wrap {
-  --scroll: 0;
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 640px;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: calc(var(--liquid-opacity) - var(--scroll) / 700);
-  transform: translateY(calc(var(--scroll) * -0.4px));
-  mask-image: linear-gradient(to bottom, #000 0%, #000 28%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 28%, transparent 100%);
+  opacity: var(--liquid-opacity);
   animation: liquid-in 1.6s var(--ease) backwards;
   animation-delay: var(--enter-delay, 0s);
 
   app-liquid {
     position: absolute;
     inset: 0;
-  }
-
-  // Velo per la leggibilità del testo sopra
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--liquid-veil);
   }
 }
 
@@ -341,10 +326,15 @@
   }
 }
 
-.topbar,
 .content {
   position: relative;
   z-index: 1;
+}
+
+// Sopra il contenuto: il menu utente scende sulla pagina e deve restare cliccabile
+.topbar {
+  position: relative;
+  z-index: 3;
 }
 
 .topbar {

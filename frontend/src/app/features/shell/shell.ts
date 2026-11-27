@@ -80,7 +80,6 @@ export class Shell implements OnInit {
   );
 
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
-  private readonly liquidWrap = viewChild<ElementRef<HTMLElement>>('liquidWrap');
   private dragDepth = 0;
 
   ngOnInit(): void {
@@ -91,12 +90,6 @@ export class Shell implements OnInit {
   protected playlistCount(playlist: Playlist): number {
     const ids = this.libraryIds();
     return playlist.songIds.filter((id) => ids.has(id)).length;
-  }
-
-  /** Parallasse: lo sfondo liquido scorre più lentamente del contenuto e sfuma. */
-  protected onContentScroll(event: Event): void {
-    const top = (event.target as HTMLElement).scrollTop;
-    this.liquidWrap()?.nativeElement.style.setProperty('--scroll', String(Math.min(top, 1200)));
   }
 
   protected onSearch(event: Event): void {
