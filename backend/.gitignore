@@ -1,0 +1,7 @@
+node_modules/
+.env
+npm-debug.log*
+
+# mp3 caricati dagli utenti (teniamo solo la cartella)
+uploads/songs/*
+!uploads/songs/.gitkeep

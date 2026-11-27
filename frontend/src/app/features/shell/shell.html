@@ -1,0 +1,153 @@
+<div
+  class="shell"
+  (dragenter)="onDragEnter($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
+  <aside class="sidebar">
+    <a routerLink="/" class="brand">
+      <span class="brand-mark"><app-icon name="music" [size]="17" /></span>
+      {{ appName }}
+    </a>
+
+    <nav class="nav" aria-label="Navigazione principale">
+      <span class="nav-label">La tua musica</span>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
+        <app-icon name="library" [size]="19" />
+        <span>Libreria</span>
+        <span class="count">{{ library.songs().length }}</span>
+      </a>
+      <a routerLink="/liked" routerLinkActive="active" class="nav-link">
+        <app-icon name="heart" [size]="19" />
+        <span>Preferiti</span>
+        <span class="count">{{ library.liked().length }}</span>
+      </a>
+    </nav>
+
+    <nav class="nav playlists" aria-label="Playlist">
+      <div class="nav-head">
+        <span class="nav-label">Playlist</span>
+        <button
+          type="button"
+          class="nav-add"
+          (click)="playlistActions.create()"
+          aria-label="Nuova playlist"
+          title="Nuova playlist"
+        >
+          <app-icon name="plus" [size]="16" />
+        </button>
+      </div>
+
+      @for (pl of playlists.playlists(); track pl.id) {
+        <a [routerLink]="['/playlist', pl.id]" routerLinkActive="active" class="nav-link" [title]="pl.name">
+          <app-icon name="list-music" [size]="19" />
+          <span class="nav-text">{{ pl.name }}</span>
+          <span class="count">{{ playlistCount(pl) }}</span>
+        </a>
+      } @empty {
+        @if (playlists.loaded()) {
+          <button type="button" class="nav-empty" (click)="playlistActions.create()">
+            <app-icon name="plus" [size]="16" />
+            Crea la tua prima playlist
+          </button>
+        }
+      }
+    </nav>
+
+    <button type="button" class="btn btn-primary btn-block upload-btn" (click)="upload.open()">
+      <app-icon name="upload" [size]="17" /> Carica brani
+    </button>
+
+    <div class="storage">
+      <div class="storage-row">
+        <span>Spazio utilizzato</span>
+        <strong>{{ formatBytes(library.totalBytes()) }}</strong>
+      </div>
+      <p>Solo file MP3 · puoi trascinarli in qualsiasi punto della pagina.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <a routerLink="/" class="brand mobile-only" aria-label="Libreria">
+        <span class="brand-mark"><app-icon name="music" [size]="15" /></span>
+      </a>
+
+      <label class="search">
+        <app-icon name="search" [size]="18" />
+        <input
+          type="search"
+          placeholder="Cerca titoli, artisti, album…"
+          [value]="library.query()"
+          (input)="onSearch($event)"
+          aria-label="Cerca nella libreria"
+        />
+      </label>
+
+      <nav class="mobile-nav mobile-only" aria-label="Navigazione">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="btn-icon" aria-label="Libreria">
+          <app-icon name="library" [size]="19" />
+        </a>
+        <a routerLink="/liked" routerLinkActive="active" class="btn-icon" aria-label="Preferiti">
+          <app-icon name="heart" [size]="19" />
+        </a>
+        <button type="button" class="btn-icon" (click)="upload.open()" aria-label="Carica brani">
+          <app-icon name="upload" [size]="19" />
+        </button>
+      </nav>
+
+      <div class="actions">
+        <app-theme-toggle />
+        <div class="user" #menu>
+          <button
+            type="button"
+            class="user-btn"
+            (click)="menuOpen.set(!menuOpen())"
+            [attr.aria-expanded]="menuOpen()"
+            aria-haspopup="menu"
+          >
+            <span class="avatar">{{ userInitials() }}</span>
+            <span class="user-name">{{ auth.user()?.username }}</span>
+            <app-icon name="chevron-down" [size]="16" />
+          </button>
+
+          @if (menuOpen()) {
+            <div class="menu" role="menu">
+              <div class="menu-head">
+                <span class="avatar lg">{{ userInitials() }}</span>
+                <div>
+                  <strong>{{ auth.user()?.username }}</strong>
+                  <span>{{ auth.user()?.email }}</span>
+                </div>
+              </div>
+              <button type="button" class="menu-item" role="menuitem" (click)="logout()">
+                <app-icon name="logout" [size]="17" /> Esci
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <app-player-bar class="player" />
+
+  @if (dragging()) {
+    <div class="drop-overlay">
+      <div class="drop-card">
+        <app-icon name="cloud-upload" [size]="34" />
+        <strong>Rilascia per caricare</strong>
+        <span>I file MP3 verranno aggiunti alla tua libreria</span>
+      </div>
+    </div>
+  }
+</div>
+
+<app-upload-dialog />
+<app-confirm-dialog />
+<app-playlist-dialog />

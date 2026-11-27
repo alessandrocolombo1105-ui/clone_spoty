@@ -1,0 +1,111 @@
+@let song = player.current();
+
+<div class="now">
+  @if (song) {
+    <app-cover [src]="song.coverUrl" [seed]="song.title + song.artist" [size]="54" />
+    <div class="meta">
+      <span class="title" [title]="song.title">{{ song.title }}</span>
+      <span class="artist">{{ song.artist }}</span>
+    </div>
+    <button
+      type="button"
+      class="btn-icon like"
+      [class.on]="liked()"
+      (click)="toggleLike()"
+      [attr.aria-label]="liked() ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+    >
+      <app-icon name="heart" [filled]="liked()" [size]="18" />
+    </button>
+  } @else {
+    <div class="idle-cover"><app-icon name="disc" [size]="22" /></div>
+    <div class="meta">
+      <span class="title idle">Nessun brano in riproduzione</span>
+      <span class="artist">Scegli un brano dalla libreria</span>
+    </div>
+  }
+</div>
+
+<div class="center">
+  <div class="controls">
+    <button
+      type="button"
+      class="ctrl secondary"
+      [class.on]="player.shuffle()"
+      (click)="player.toggleShuffle()"
+      [attr.aria-pressed]="player.shuffle()"
+      aria-label="Riproduzione casuale"
+      title="Riproduzione casuale"
+    >
+      <app-icon name="shuffle" [size]="17" />
+    </button>
+    <button type="button" class="ctrl" (click)="player.previous()" [disabled]="!song" aria-label="Precedente">
+      <app-icon name="skip-back" [filled]="true" [size]="19" />
+    </button>
+    <button
+      type="button"
+      class="play"
+      (click)="player.toggle()"
+      [disabled]="!song"
+      [attr.aria-label]="player.isPlaying() ? 'Pausa' : 'Riproduci'"
+    >
+      @if (player.isLoading() && song) {
+        <span class="spinner"></span>
+      } @else {
+        <app-icon [name]="player.isPlaying() ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="20" />
+      }
+    </button>
+    <button type="button" class="ctrl" (click)="player.next()" [disabled]="!song" aria-label="Successivo">
+      <app-icon name="skip-forward" [filled]="true" [size]="19" />
+    </button>
+    <button
+      type="button"
+      class="ctrl secondary"
+      [class.on]="player.repeat() !== 'off'"
+      (click)="player.cycleRepeat()"
+      [attr.aria-label]="repeatLabel()"
+      [title]="repeatLabel()"
+    >
+      <app-icon [name]="player.repeat() === 'one' ? 'repeat-one' : 'repeat'" [size]="17" />
+    </button>
+  </div>
+
+  <div class="timeline">
+    <span class="time">{{ format(song ? position() : null) }}</span>
+    <input
+      type="range"
+      class="range"
+      min="0"
+      [max]="player.duration() || 0"
+      step="0.1"
+      [value]="position()"
+      [style.--p]="progress() + '%'"
+      [disabled]="!song"
+      (input)="onSeekInput($event)"
+      (change)="onSeekCommit($event)"
+      aria-label="Posizione nel brano"
+    />
+    <span class="time">{{ format(song ? player.duration() : null) }}</span>
+  </div>
+</div>
+
+<div class="right">
+  <button
+    type="button"
+    class="btn-icon"
+    (click)="player.toggleMute()"
+    [attr.aria-label]="player.muted() ? 'Riattiva audio' : 'Disattiva audio'"
+  >
+    <app-icon [name]="volumeIcon()" [size]="18" />
+  </button>
+  <input
+    type="range"
+    class="range volume"
+    min="0"
+    max="100"
+    step="1"
+    [value]="volumePercent()"
+    [style.--p]="volumePercent() + '%'"
+    (input)="onVolume($event)"
+    aria-label="Volume"
+  />
+</div>

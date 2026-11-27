@@ -1,0 +1,52 @@
+# Avvio: docker compose up --build
+# I valori vengono letti dal file .env in questa cartella (vedi .env.example)
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: clone_spoty_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-clone_spoty}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Eseguito solo al PRIMO avvio (quando il volume db_data è vuoto)
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-clone_spoty}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: clone_spoty_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      NODE_ENV: ${NODE_ENV:-production}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-clone_spoty}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      JWT_SECRET: ${JWT_SECRET:?Imposta JWT_SECRET nel file .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      UPLOAD_DIR: uploads/songs
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-20}
+    ports:
+      - "3000:3000"
+    volumes:
+      - songs_data:/app/uploads/songs
+
+volumes:
+  db_data:
+  songs_data:

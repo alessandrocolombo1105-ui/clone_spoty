@@ -1,0 +1,56 @@
+<section class="page-hero">
+  <div class="hero-art liked"><app-icon name="heart" [size]="64" [filled]="true" [stroke]="0" /></div>
+  <div>
+    <span class="eyebrow">Raccolta</span>
+    <h1>Preferiti</h1>
+    <p class="hero-meta">
+      {{ countLabel() }}
+      @if (library.liked().length) {
+        <span class="dot"></span>
+        {{ durationLabel() }}
+      }
+    </p>
+  </div>
+</section>
+
+<div class="page-toolbar">
+  <button
+    type="button"
+    class="play-fab"
+    (click)="playAll()"
+    [disabled]="!songs().length"
+    [attr.aria-label]="playingHere() ? 'Pausa' : 'Riproduci tutto'"
+  >
+    <app-icon [name]="playingHere() ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="22" />
+  </button>
+  <button
+    type="button"
+    class="btn-icon"
+    (click)="shuffle()"
+    [disabled]="!songs().length"
+    aria-label="Riproduzione casuale"
+    title="Riproduzione casuale"
+  >
+    <app-icon name="shuffle" [size]="20" />
+  </button>
+</div>
+
+@if (library.loading() && !library.loaded()) {
+  <app-song-list-skeleton />
+} @else if (!library.liked().length) {
+  <div class="empty-state">
+    <span class="empty-icon"><app-icon name="heart" [size]="30" /></span>
+    <h2>Ancora nessun preferito</h2>
+    <p>Tocca il cuore accanto a un brano per ritrovarlo qui in un attimo.</p>
+    <a routerLink="/" class="btn btn-secondary">Vai alla libreria</a>
+  </div>
+} @else if (!songs().length) {
+  <div class="empty-state">
+    <span class="empty-icon"><app-icon name="search" [size]="30" /></span>
+    <h2>Nessun risultato</h2>
+    <p>Nessun preferito corrisponde a “{{ library.query() }}”.</p>
+    <button type="button" class="btn btn-secondary" (click)="library.query.set('')">Azzera ricerca</button>
+  </div>
+} @else {
+  <app-song-list [songs]="songs()" />
+}
