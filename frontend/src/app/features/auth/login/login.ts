@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
-import { EMAIL_PATTERN } from '../../../core/config';
 import { errorMessage } from '../../../core/utils/errors';
 import { Icon } from '../../../shared/icon/icon';
 import { AuthLayout } from '../auth-layout/auth-layout';
@@ -22,7 +21,8 @@ export class Login {
   readonly redirect = input<string>();
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
+    // Il backend accetta sia l'email sia lo username nel campo "email".
+    email: ['', Validators.required],
     password: ['', Validators.required],
   });
 

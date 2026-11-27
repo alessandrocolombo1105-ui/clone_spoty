@@ -19,6 +19,12 @@ function num(value: unknown): number | null {
   return value === null || value === undefined || Number.isNaN(n) ? null : n;
 }
 
+/** Il backend manda uploadedBy come { id, username }: teniamo solo l'id. */
+function toId(value: unknown): number {
+  if (value && typeof value === 'object') return Number((value as Raw)['id'] ?? 0);
+  return Number(value ?? 0);
+}
+
 export function toUser(input: unknown): User {
   const r = (input ?? {}) as Raw;
   return {
@@ -51,7 +57,7 @@ export function toSong(input: unknown): Song {
     fileSizeBytes: Number(pick(r, 'fileSizeBytes', 'file_size_bytes') ?? 0),
     mimeType: String(pick(r, 'mimeType', 'mime_type') ?? 'audio/mpeg'),
     coverUrl: str(pick(r, 'coverUrl', 'cover_url')),
-    uploadedBy: Number(pick(r, 'uploadedBy', 'uploaded_by') ?? 0),
+    uploadedBy: toId(pick(r, 'uploadedBy', 'uploaded_by')),
     playCount: Number(pick(r, 'playCount', 'play_count') ?? 0),
     liked: Boolean(pick(r, 'liked', 'isLiked', 'is_liked', 'favorite')),
     createdAt: String(pick(r, 'createdAt', 'created_at') ?? new Date().toISOString()),
