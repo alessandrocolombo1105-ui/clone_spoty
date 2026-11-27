@@ -1,11 +1,21 @@
 import { HttpClient, HttpEventType, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { EMPTY, Observable, expand, filter, map, of, reduce, throwError } from 'rxjs';
+import { EMPTY, Observable, expand, filter, map, of, reduce } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TokenStorage } from '../auth/token-storage';
-import { AuthSession, LoginRequest, RegisterRequest, Song, SongUpload, UploadEvent, User } from '../models';
-import { AuthApi, SongsApi } from './apis';
-import { toSession, toSong, toUser } from './mappers';
+import {
+  AuthSession,
+  LoginRequest,
+  Playlist,
+  PlaylistInput,
+  RegisterRequest,
+  Song,
+  SongUpload,
+  UploadEvent,
+  User,
+} from '../models';
+import { AuthApi, PlaylistsApi, SongsApi } from './apis';
+import { toPlaylist, toSession, toSong, toUser } from './mappers';
 
 const API = environment.apiUrl;
 
@@ -85,9 +95,6 @@ export class HttpSongsApi extends SongsApi {
   }
 
   setLiked(id: number, liked: boolean): Observable<void> {
-    if (!environment.features.favorites) {
-      return throwError(() => new Error('Preferiti non ancora disponibili sul server'));
-    }
     const url = `${API}/songs/${id}/like`;
     return liked ? this.http.put<void>(url, {}) : this.http.delete<void>(url);
   }
@@ -104,5 +111,36 @@ export class HttpSongsApi extends SongsApi {
   getAudioUrl(song: Song): Observable<string> {
     const token = this.storage.token ?? '';
     return of(`${API}/songs/${song.id}/stream?token=${encodeURIComponent(token)}`);
+  }
+}
+
+/** Client delle rotte /api/playlists del backend Express. */
+@Injectable()
+export class HttpPlaylistsApi extends PlaylistsApi {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${API}/playlists`;
+
+  list(): Observable<Playlist[]> {
+    return this.http.get<unknown[]>(this.url).pipe(map((rows) => rows.map(toPlaylist)));
+  }
+
+  create(input: PlaylistInput): Observable<Playlist> {
+    return this.http.post(this.url, input).pipe(map(toPlaylist));
+  }
+
+  update(id: number, input: PlaylistInput): Observable<Playlist> {
+    return this.http.patch(`${this.url}/${id}`, input).pipe(map(toPlaylist));
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  addSong(id: number, songId: number): Observable<Playlist> {
+    return this.http.post(`${this.url}/${id}/songs`, { songId }).pipe(map(toPlaylist));
+  }
+
+  removeSong(id: number, songId: number): Observable<Playlist> {
+    return this.http.delete(`${this.url}/${id}/songs/${songId}`).pipe(map(toPlaylist));
   }
 }

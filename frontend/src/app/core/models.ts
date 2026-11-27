@@ -41,6 +41,23 @@ export interface Song {
   createdAt: string;
 }
 
+/**
+ * Specchio della tabella `playlists`. I brani sono solo id (ordinati per `position`):
+ * i dati completi si prendono dalla libreria, così preferiti ed eliminazioni restano allineati.
+ */
+export interface Playlist {
+  id: number;
+  name: string;
+  description: string | null;
+  songIds: number[];
+  createdAt: string;
+}
+
+export interface PlaylistInput {
+  name: string;
+  description: string | null;
+}
+
 export interface SongUpload {
   file: File;
   title: string;

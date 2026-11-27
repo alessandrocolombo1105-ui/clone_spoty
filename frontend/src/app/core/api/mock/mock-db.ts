@@ -3,25 +3,33 @@
  * IndexedDB (a differenza di localStorage) può salvare i file MP3 come Blob.
  */
 const DB_NAME = 'clone-spoty-mock';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
-export type StoreName = 'users' | 'songs' | 'files' | 'favorites';
+export type StoreName = 'users' | 'songs' | 'files' | 'favorites' | 'playlists';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
 function openDb(): Promise<IDBDatabase> {
   dbPromise ??= new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = (event) => {
       const db = request.result;
-      const users = db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
-      users.createIndex('email', 'email', { unique: true });
-      users.createIndex('username', 'username', { unique: true });
-      const songs = db.createObjectStore('songs', { keyPath: 'id', autoIncrement: true });
-      songs.createIndex('uploadedBy', 'uploadedBy');
-      db.createObjectStore('files', { keyPath: 'songId' });
-      const favorites = db.createObjectStore('favorites', { keyPath: ['userId', 'songId'] });
-      favorites.createIndex('userId', 'userId');
+      // Versione 1: utenti, brani, file e preferiti
+      if (event.oldVersion < 1) {
+        const users = db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
+        users.createIndex('email', 'email', { unique: true });
+        users.createIndex('username', 'username', { unique: true });
+        const songs = db.createObjectStore('songs', { keyPath: 'id', autoIncrement: true });
+        songs.createIndex('uploadedBy', 'uploadedBy');
+        db.createObjectStore('files', { keyPath: 'songId' });
+        const favorites = db.createObjectStore('favorites', { keyPath: ['userId', 'songId'] });
+        favorites.createIndex('userId', 'userId');
+      }
+      // Versione 2: playlist
+      if (event.oldVersion < 2) {
+        const playlists = db.createObjectStore('playlists', { keyPath: 'id', autoIncrement: true });
+        playlists.createIndex('userId', 'userId');
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);

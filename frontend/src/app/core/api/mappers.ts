@@ -1,4 +1,4 @@
-import { AuthSession, Song, User } from '../models';
+import { AuthSession, Playlist, Song, User } from '../models';
 
 type Raw = Record<string, unknown>;
 
@@ -60,6 +60,18 @@ export function toSong(input: unknown): Song {
     uploadedBy: toId(pick(r, 'uploadedBy', 'uploaded_by')),
     playCount: Number(pick(r, 'playCount', 'play_count') ?? 0),
     liked: Boolean(pick(r, 'liked', 'isLiked', 'is_liked', 'favorite')),
+    createdAt: String(pick(r, 'createdAt', 'created_at') ?? new Date().toISOString()),
+  };
+}
+
+export function toPlaylist(input: unknown): Playlist {
+  const r = (input ?? {}) as Raw;
+  const ids = pick(r, 'songIds', 'song_ids');
+  return {
+    id: Number(pick(r, 'id')),
+    name: String(pick(r, 'name') ?? ''),
+    description: str(pick(r, 'description')),
+    songIds: Array.isArray(ids) ? ids.map(Number) : [],
     createdAt: String(pick(r, 'createdAt', 'created_at') ?? new Date().toISOString()),
   };
 }

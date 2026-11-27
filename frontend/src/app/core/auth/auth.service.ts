@@ -5,6 +5,7 @@ import { AuthApi } from '../api/apis';
 import { LibraryService } from '../library/library.service';
 import { AuthSession, LoginRequest, RegisterRequest } from '../models';
 import { PlayerService } from '../player/player.service';
+import { PlaylistService } from '../playlists/playlist.service';
 import { TokenStorage } from './token-storage';
 
 @Injectable({ providedIn: 'root' })
@@ -14,6 +15,7 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly player = inject(PlayerService);
   private readonly library = inject(LibraryService);
+  private readonly playlists = inject(PlaylistService);
 
   private readonly currentUser = signal(this.storage.token ? this.storage.user : null);
 
@@ -33,6 +35,7 @@ export class AuthService {
     this.currentUser.set(null);
     this.player.reset();
     this.library.reset();
+    this.playlists.reset();
     void this.router.navigateByUrl('/login');
   }
 
