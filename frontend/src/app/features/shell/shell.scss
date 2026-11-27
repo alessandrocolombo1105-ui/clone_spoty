@@ -302,7 +302,7 @@
   animation-delay: var(--enter-delay, 0s);
 }
 
-// Sfondo "fango" liquido: il cursore lo sposta e lo mescola come un dito
+// Sfondo liquido visto attraverso l'acqua: il cursore crea onde che lo deformano
 .liquid-wrap {
   position: absolute;
   inset: 0;
@@ -312,7 +312,7 @@
   animation: liquid-in 1.6s var(--ease) backwards;
   animation-delay: var(--enter-delay, 0s);
 
-  app-mud {
+  app-ripple {
     position: absolute;
     inset: 0;
   }

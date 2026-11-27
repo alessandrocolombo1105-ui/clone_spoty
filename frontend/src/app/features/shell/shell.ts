@@ -14,7 +14,7 @@ import { formatBytes, initials } from '../../core/utils/format';
 import { AmbientBackground } from '../../shared/ambient-background/ambient-background';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { Icon } from '../../shared/icon/icon';
-import { Mud } from '../../shared/mud/mud';
+import { Ripple } from '../../shared/ripple/ripple';
 import { PlaylistDialog } from '../../shared/playlist-dialog/playlist-dialog';
 import { ThemeToggle } from '../../shared/theme-toggle/theme-toggle';
 import { CommandPalette } from '../command-palette/command-palette';
@@ -45,7 +45,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
     AmbientBackground,
     NowPlaying,
     CommandPalette,
-    Mud,
+    Ripple,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
