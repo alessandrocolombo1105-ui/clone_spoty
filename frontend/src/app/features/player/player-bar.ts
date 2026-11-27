@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FAVORITES_ENABLED } from '../../core/config';
 import { LibraryService } from '../../core/library/library.service';
 import { PlayerService } from '../../core/player/player.service';
 import { formatDuration } from '../../core/utils/format';
@@ -16,6 +17,7 @@ export class PlayerBar {
   protected readonly player = inject(PlayerService);
   private readonly library = inject(LibraryService);
   protected readonly format = formatDuration;
+  protected readonly favoritesEnabled = FAVORITES_ENABLED;
 
   /** Valore mentre l'utente trascina la barra, così il tempo non "salta". */
   private readonly seeking = signal<number | null>(null);

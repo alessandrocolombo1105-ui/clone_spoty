@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { FAVORITES_ENABLED } from '../../../core/config';
 import { LibraryService } from '../../../core/library/library.service';
 import { Song } from '../../../core/models';
 import { PlayerService } from '../../../core/player/player.service';
@@ -25,6 +26,7 @@ export class SongList {
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   protected readonly format = formatDuration;
+  protected readonly favoritesEnabled = FAVORITES_ENABLED;
 
   protected isCurrent(song: Song): boolean {
     return this.player.current()?.id === song.id;

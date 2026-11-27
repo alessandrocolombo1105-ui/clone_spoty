@@ -54,15 +54,17 @@
       <span class="c-date" role="cell">{{ song.createdAt | date: 'd MMM y' }}</span>
 
       <span class="c-like" role="cell">
-        <button
-          type="button"
-          class="icon-btn like"
-          [class.on]="song.liked"
-          (click)="library.toggleLike(song)"
-          [attr.aria-label]="song.liked ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
-        >
-          <app-icon name="heart" [filled]="song.liked" [size]="17" />
-        </button>
+        @if (favoritesEnabled) {
+          <button
+            type="button"
+            class="icon-btn like"
+            [class.on]="song.liked"
+            (click)="library.toggleLike(song)"
+            [attr.aria-label]="song.liked ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+          >
+            <app-icon name="heart" [filled]="song.liked" [size]="17" />
+          </button>
+        }
       </span>
 
       <span class="c-dur" role="cell">{{ format(song.durationSeconds) }}</span>
