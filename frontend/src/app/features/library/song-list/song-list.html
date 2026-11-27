@@ -1,0 +1,77 @@
+<div class="list" role="table" aria-label="Brani">
+  <div class="row head" role="row">
+    <span class="c-idx" role="columnheader">#</span>
+    <span class="c-title" role="columnheader">Titolo</span>
+    <span class="c-album" role="columnheader">Album</span>
+    <span class="c-date" role="columnheader">Aggiunto il</span>
+    <span class="c-like" role="columnheader"><span class="sr-only">Preferito</span></span>
+    <span class="c-dur" role="columnheader" title="Durata"><app-icon name="clock" [size]="16" /></span>
+    <span class="c-act" role="columnheader"><span class="sr-only">Azioni</span></span>
+  </div>
+
+  @for (song of songs(); track song.id; let i = $index) {
+    @let current = isCurrent(song);
+    @let playing = current && player.isPlaying();
+    <div class="row" role="row" [class.current]="current" (dblclick)="play(i)">
+      <span class="c-idx" role="cell">
+        <span class="num">
+          @if (playing) {
+            <span class="eq"><i></i><i></i><i></i></span>
+          } @else {
+            {{ i + 1 }}
+          }
+        </span>
+        <button
+          type="button"
+          class="row-play"
+          (click)="play(i)"
+          [attr.aria-label]="(playing ? 'Pausa ' : 'Riproduci ') + song.title"
+        >
+          <app-icon [name]="playing ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="16" />
+        </button>
+      </span>
+
+      <span class="c-title" role="cell">
+        <button type="button" class="cover-btn" (click)="play(i)" tabindex="-1" aria-hidden="true">
+          <app-cover [src]="song.coverUrl" [seed]="song.title + song.artist" [size]="42" />
+          <span class="cover-overlay">
+            <app-icon [name]="playing ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="16" />
+          </span>
+        </button>
+        <span class="text">
+          <span class="title">{{ song.title }}</span>
+          <span class="artist">{{ song.artist }}</span>
+        </span>
+      </span>
+
+      <span class="c-album" role="cell">
+        <span class="album">{{ song.album || '—' }}</span>
+        @if (song.genre) {
+          <span class="chip">{{ song.genre }}</span>
+        }
+      </span>
+
+      <span class="c-date" role="cell">{{ song.createdAt | date: 'd MMM y' }}</span>
+
+      <span class="c-like" role="cell">
+        <button
+          type="button"
+          class="icon-btn like"
+          [class.on]="song.liked"
+          (click)="library.toggleLike(song)"
+          [attr.aria-label]="song.liked ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+        >
+          <app-icon name="heart" [filled]="song.liked" [size]="17" />
+        </button>
+      </span>
+
+      <span class="c-dur" role="cell">{{ format(song.durationSeconds) }}</span>
+
+      <span class="c-act" role="cell">
+        <button type="button" class="icon-btn danger" (click)="remove(song)" [attr.aria-label]="'Elimina ' + song.title">
+          <app-icon name="trash" [size]="16" />
+        </button>
+      </span>
+    </div>
+  }
+</div>
