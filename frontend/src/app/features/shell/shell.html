@@ -18,12 +18,40 @@
         <span>Libreria</span>
         <span class="count">{{ library.songs().length }}</span>
       </a>
-      @if (favoritesEnabled) {
-        <a routerLink="/liked" routerLinkActive="active" class="nav-link">
-          <app-icon name="heart" [size]="19" />
-          <span>Preferiti</span>
-          <span class="count">{{ library.liked().length }}</span>
+      <a routerLink="/liked" routerLinkActive="active" class="nav-link">
+        <app-icon name="heart" [size]="19" />
+        <span>Preferiti</span>
+        <span class="count">{{ library.liked().length }}</span>
+      </a>
+    </nav>
+
+    <nav class="nav playlists" aria-label="Playlist">
+      <div class="nav-head">
+        <span class="nav-label">Playlist</span>
+        <button
+          type="button"
+          class="nav-add"
+          (click)="playlistActions.create()"
+          aria-label="Nuova playlist"
+          title="Nuova playlist"
+        >
+          <app-icon name="plus" [size]="16" />
+        </button>
+      </div>
+
+      @for (pl of playlists.playlists(); track pl.id) {
+        <a [routerLink]="['/playlist', pl.id]" routerLinkActive="active" class="nav-link" [title]="pl.name">
+          <app-icon name="list-music" [size]="19" />
+          <span class="nav-text">{{ pl.name }}</span>
+          <span class="count">{{ playlistCount(pl) }}</span>
         </a>
+      } @empty {
+        @if (playlists.loaded()) {
+          <button type="button" class="nav-empty" (click)="playlistActions.create()">
+            <app-icon name="plus" [size]="16" />
+            Crea la tua prima playlist
+          </button>
+        }
       }
     </nav>
 
@@ -61,11 +89,9 @@
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="btn-icon" aria-label="Libreria">
           <app-icon name="library" [size]="19" />
         </a>
-        @if (favoritesEnabled) {
-          <a routerLink="/liked" routerLinkActive="active" class="btn-icon" aria-label="Preferiti">
-            <app-icon name="heart" [size]="19" />
-          </a>
-        }
+        <a routerLink="/liked" routerLinkActive="active" class="btn-icon" aria-label="Preferiti">
+          <app-icon name="heart" [size]="19" />
+        </a>
         <button type="button" class="btn-icon" (click)="upload.open()" aria-label="Carica brani">
           <app-icon name="upload" [size]="19" />
         </button>
@@ -124,3 +150,4 @@
 
 <app-upload-dialog />
 <app-confirm-dialog />
+<app-playlist-dialog />

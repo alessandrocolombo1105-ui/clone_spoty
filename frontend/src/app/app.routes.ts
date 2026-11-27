@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
-import { FAVORITES_ENABLED } from './core/config';
 
 export const routes: Routes = [
   {
@@ -25,15 +24,16 @@ export const routes: Routes = [
         title: 'Libreria · Spoty',
         loadComponent: () => import('./features/library/library-page').then((m) => m.LibraryPage),
       },
-      ...(FAVORITES_ENABLED
-        ? [
-            {
-              path: 'liked',
-              title: 'Preferiti · Spoty',
-              loadComponent: () => import('./features/library/liked-page').then((m) => m.LikedPage),
-            },
-          ]
-        : []),
+      {
+        path: 'liked',
+        title: 'Preferiti · Spoty',
+        loadComponent: () => import('./features/library/liked-page').then((m) => m.LikedPage),
+      },
+      {
+        path: 'playlist/:id',
+        title: 'Playlist · Spoty',
+        loadComponent: () => import('./features/playlists/playlist-page').then((m) => m.PlaylistPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

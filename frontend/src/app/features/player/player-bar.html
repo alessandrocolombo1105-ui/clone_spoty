@@ -7,17 +7,15 @@
       <span class="title" [title]="song.title">{{ song.title }}</span>
       <span class="artist">{{ song.artist }}</span>
     </div>
-    @if (favoritesEnabled) {
-      <button
-        type="button"
-        class="btn-icon like"
-        [class.on]="liked()"
-        (click)="toggleLike()"
-        [attr.aria-label]="liked() ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
-      >
-        <app-icon name="heart" [filled]="liked()" [size]="18" />
-      </button>
-    }
+    <button
+      type="button"
+      class="btn-icon like"
+      [class.on]="liked()"
+      (click)="toggleLike()"
+      [attr.aria-label]="liked() ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+    >
+      <app-icon name="heart" [filled]="liked()" [size]="18" />
+    </button>
   } @else {
     <div class="idle-cover"><app-icon name="disc" [size]="22" /></div>
     <div class="meta">

@@ -1,0 +1,82 @@
+@if (loading()) {
+  <app-song-list-skeleton />
+} @else if (playlists.error(); as error) {
+  <div class="empty-state">
+    <span class="empty-icon"><app-icon name="alert" [size]="30" /></span>
+    <h2>Qualcosa è andato storto</h2>
+    <p>{{ error }}</p>
+    <button type="button" class="btn btn-secondary" (click)="playlists.load()">Riprova</button>
+  </div>
+} @else if (playlist(); as pl) {
+  <section class="page-hero">
+    <div class="hero-art playlist"><app-icon name="list-music" [size]="64" [stroke]="1.5" /></div>
+    <div>
+      <span class="eyebrow">Playlist</span>
+      <h1>{{ pl.name }}</h1>
+      @if (pl.description) {
+        <p class="hero-description">{{ pl.description }}</p>
+      }
+      <p class="hero-meta">
+        {{ countLabel() }}
+        @if (allSongs().length) {
+          <span class="dot"></span>
+          {{ durationLabel() }}
+        }
+      </p>
+    </div>
+  </section>
+
+  <div class="page-toolbar">
+    <button
+      type="button"
+      class="play-fab"
+      (click)="playAll()"
+      [disabled]="!songs().length"
+      [attr.aria-label]="playingHere() ? 'Pausa' : 'Riproduci playlist'"
+    >
+      <app-icon [name]="playingHere() ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="22" />
+    </button>
+    <button
+      type="button"
+      class="btn-icon"
+      (click)="shuffle()"
+      [disabled]="!songs().length"
+      aria-label="Riproduzione casuale"
+      title="Riproduzione casuale"
+    >
+      <app-icon name="shuffle" [size]="20" />
+    </button>
+    <span class="spacer"></span>
+    <button type="button" class="btn-icon" (click)="actions.edit(pl)" aria-label="Modifica playlist" title="Modifica">
+      <app-icon name="pencil" [size]="18" />
+    </button>
+    <button type="button" class="btn-icon" (click)="actions.delete(pl)" aria-label="Elimina playlist" title="Elimina playlist">
+      <app-icon name="trash" [size]="18" />
+    </button>
+  </div>
+
+  @if (!allSongs().length) {
+    <div class="empty-state">
+      <span class="empty-icon"><app-icon name="list-plus" [size]="30" /></span>
+      <h2>La playlist è vuota</h2>
+      <p>Dalla libreria usa il pulsante <strong>Aggiungi a playlist</strong> accanto a un brano per inserirlo qui.</p>
+      <a routerLink="/" class="btn btn-secondary">Vai alla libreria</a>
+    </div>
+  } @else if (!songs().length) {
+    <div class="empty-state">
+      <span class="empty-icon"><app-icon name="search" [size]="30" /></span>
+      <h2>Nessun risultato</h2>
+      <p>Nessun brano di questa playlist corrisponde a “{{ library.query() }}”.</p>
+      <button type="button" class="btn btn-secondary" (click)="library.query.set('')">Azzera ricerca</button>
+    </div>
+  } @else {
+    <app-song-list [songs]="songs()" [playlist]="pl" />
+  }
+} @else {
+  <div class="empty-state">
+    <span class="empty-icon"><app-icon name="list-music" [size]="30" /></span>
+    <h2>Playlist non trovata</h2>
+    <p>Potrebbe essere stata eliminata.</p>
+    <a routerLink="/" class="btn btn-secondary">Vai alla libreria</a>
+  </div>
+}

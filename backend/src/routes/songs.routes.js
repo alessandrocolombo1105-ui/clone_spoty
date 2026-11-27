@@ -13,5 +13,7 @@ router.get('/', songs.listSongs);
 router.get('/:id', songs.getSong);
 router.post('/', uploadMp3, songs.uploadSong);
 router.delete('/:id', songs.deleteSong);
+router.put('/:id/like', songs.likeSong);
+router.delete('/:id/like', songs.unlikeSong);
 
 module.exports = router;

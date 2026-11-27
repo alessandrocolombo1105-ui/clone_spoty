@@ -4,6 +4,7 @@ const config = require('./config/config');
 const db = require('./config/db');
 const authRoutes = require('./routes/auth.routes');
 const songRoutes = require('./routes/songs.routes');
+const playlistRoutes = require('./routes/playlists.routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -26,6 +27,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/songs', songRoutes);
+app.use('/api/playlists', playlistRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

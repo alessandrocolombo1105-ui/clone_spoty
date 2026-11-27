@@ -1,9 +1,4 @@
-import { environment } from '../../environments/environment';
-
 export const APP_NAME = 'Spoty';
-
-/** Preferiti visibili solo quando il backend li supporta (vedi environment.ts). */
-export const FAVORITES_ENABLED = environment.useMockApi || environment.features.favorites;
 
 /** Dimensione massima di un singolo MP3 caricabile (uguale a MAX_FILE_SIZE_MB del backend). */
 export const MAX_UPLOAD_MB = 20;

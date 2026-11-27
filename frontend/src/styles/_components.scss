@@ -355,6 +355,19 @@
       background: linear-gradient(140deg, #ff6aa8, #b4337b 55%, #5b1440);
       box-shadow: 0 24px 50px -20px rgb(180 51 123 / 0.7);
     }
+
+    &.playlist {
+      background: linear-gradient(140deg, #34d3a6, #138a7a 55%, #0b3f44);
+      box-shadow: 0 24px 50px -20px rgb(19 138 122 / 0.7);
+    }
+  }
+
+  .hero-description {
+    max-width: 640px;
+    margin: -4px 0 12px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text-2);
   }
 
   .eyebrow {

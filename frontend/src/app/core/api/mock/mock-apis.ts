@@ -1,8 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer } from 'rxjs';
 import { TokenStorage } from '../../auth/token-storage';
-import { AuthSession, LoginRequest, RegisterRequest, Song, SongUpload, UploadEvent, User } from '../../models';
-import { AuthApi, SongsApi } from '../apis';
+import {
+  AuthSession,
+  LoginRequest,
+  Playlist,
+  PlaylistInput,
+  RegisterRequest,
+  Song,
+  SongUpload,
+  UploadEvent,
+  User,
+} from '../../models';
+import { AuthApi, PlaylistsApi, SongsApi } from '../apis';
 import { dbAdd, dbDelete, dbGet, dbGetAllByIndex, dbGetByIndex, dbPut } from './mock-db';
 import { createMockToken, delay, hashPassword, httpError, userIdFromMockToken } from './mock-utils';
 
@@ -208,5 +218,83 @@ export class MockSongsApi extends SongsApi {
       this.coverUrls.set(song.id, coverUrl);
     }
     return { ...song, coverUrl, liked };
+  }
+}
+
+interface StoredPlaylist extends Playlist {
+  userId: number;
+}
+
+function toPlaylist({ userId: _userId, ...playlist }: StoredPlaylist): Playlist {
+  return playlist;
+}
+
+function cleanInput({ name, description }: PlaylistInput): PlaylistInput {
+  const trimmed = name.trim();
+  if (!trimmed) throw httpError(400, 'Il nome della playlist è obbligatorio');
+  return { name: trimmed.slice(0, 100), description: description?.trim() || null };
+}
+
+/** Backend finto: simula /playlists/* salvando le playlist in IndexedDB. */
+@Injectable()
+export class MockPlaylistsApi extends PlaylistsApi {
+  private readonly storage = inject(TokenStorage);
+
+  list(): Observable<Playlist[]> {
+    return defer(async () => {
+      const userId = currentUserId(this.storage);
+      await delay(250);
+      const rows = await dbGetAllByIndex<StoredPlaylist>('playlists', 'userId', userId);
+      return rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(toPlaylist);
+    });
+  }
+
+  create(input: PlaylistInput): Observable<Playlist> {
+    return defer(async () => {
+      const userId = currentUserId(this.storage);
+      await delay(250);
+      const record = { ...cleanInput(input), userId, songIds: [], createdAt: new Date().toISOString() };
+      const id = await dbAdd('playlists', record);
+      return toPlaylist({ ...record, id });
+    });
+  }
+
+  update(id: number, input: PlaylistInput): Observable<Playlist> {
+    return this.change(id, (p) => ({ ...p, ...cleanInput(input) }));
+  }
+
+  delete(id: number): Observable<void> {
+    return defer(async () => {
+      await this.own(id);
+      await dbDelete('playlists', id);
+    });
+  }
+
+  addSong(id: number, songId: number): Observable<Playlist> {
+    return this.change(id, (p) => {
+      if (p.songIds.includes(songId)) throw httpError(409, 'Il brano è già in questa playlist');
+      return { ...p, songIds: [...p.songIds, songId] };
+    });
+  }
+
+  removeSong(id: number, songId: number): Observable<Playlist> {
+    return this.change(id, (p) => ({ ...p, songIds: p.songIds.filter((s) => s !== songId) }));
+  }
+
+  private change(id: number, update: (p: StoredPlaylist) => StoredPlaylist): Observable<Playlist> {
+    return defer(async () => {
+      await delay(200);
+      const next = update(await this.own(id));
+      await dbPut('playlists', next);
+      return toPlaylist(next);
+    });
+  }
+
+  private async own(id: number): Promise<StoredPlaylist> {
+    const playlist = await dbGet<StoredPlaylist>('playlists', id);
+    if (!playlist || playlist.userId !== currentUserId(this.storage)) {
+      throw httpError(404, 'Playlist non trovata');
+    }
+    return playlist;
   }
 }

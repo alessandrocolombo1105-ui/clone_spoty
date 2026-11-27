@@ -50,14 +50,25 @@ Tutte sotto `/api`; quelle protette richiedono `Authorization: Bearer <token>`.
 | POST   | `/api/songs`                   | upload `multipart/form-data`: `file`, `title`, `artist`, `album?`, `genre?`, `durationSeconds?` (max 20 MB) |
 | DELETE | `/api/songs/:id`               | eliminazione (solo i propri brani)                                  |
 | GET    | `/api/songs/:id/stream?token=` | riproduzione diretta con supporto Range; conta anche l'ascolto      |
+| PUT/DELETE | `/api/songs/:id/like`      | cuore: aggiunge / toglie dai preferiti                              |
+| GET    | `/api/playlists`               | playlist nella sidebar (con `songIds` in ordine)                    |
+| POST   | `/api/playlists`               | nuova playlist `{ name, description? }`                             |
+| PATCH  | `/api/playlists/:id`           | modifica nome e descrizione                                         |
+| DELETE | `/api/playlists/:id`           | elimina la playlist                                                 |
+| POST   | `/api/playlists/:id/songs`     | aggiunge un brano `{ songId }`                                      |
+| DELETE | `/api/playlists/:id/songs/:songId` | toglie un brano dalla playlist                                  |
 
 Errori: status HTTP + `{ "error": "testo leggibile" }`, mostrato all'utente. `401` → logout automatico.
 
-### Preferiti
+### Preferiti e playlist
 
-Il database ha la tabella `favorites` ma il backend non espone ancora le rotte, quindi cuori e
-pagina Preferiti sono nascosti. Quando il backend avrà `PUT/DELETE /api/songs/:id/like` e il campo
-`liked` nei brani, basta impostare `features.favorites: true` in `environment.ts`.
+- Il cuore accanto a ogni brano (e nel player) lo aggiunge ai **Preferiti** (`/liked`).
+- Le **playlist** sono nella sidebar: `+` per crearne una, clic per aprirla (`/playlist/:id`).
+  Dalla pagina della playlist si può rinominarla, eliminarla e togliere brani.
+- Il pulsante *Aggiungi a playlist* accanto a ogni brano apre un menu con le playlist esistenti
+  e la voce *Nuova playlist*.
+- Le playlist salvano solo gli id dei brani: titolo, cuore ecc. vengono dalla libreria, quindi
+  restano sempre allineati, e un brano eliminato sparisce anche dalle playlist.
 
 ## Struttura
 
