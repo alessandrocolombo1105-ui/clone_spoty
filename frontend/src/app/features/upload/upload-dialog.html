@@ -1,0 +1,161 @@
+<dialog
+  #dialog
+  class="dialog upload"
+  aria-labelledby="upload-title"
+  (cancel)="onCancel($event)"
+  (click)="onBackdrop($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+>
+  <header class="head">
+    <div>
+      <h2 id="upload-title">Carica brani</h2>
+      <p>File MP3 fino a {{ maxMb }} MB · titolo e artista vengono letti dal file quando possibile</p>
+    </div>
+    <button type="button" class="btn-icon" (click)="close()" [disabled]="uploading()" aria-label="Chiudi">
+      <app-icon name="x" [size]="18" />
+    </button>
+  </header>
+
+  <div class="body">
+    <button type="button" class="dropzone" [class.over]="dragOver()" [class.compact]="items().length" (click)="fileInput.click()">
+      <span class="dz-icon"><app-icon name="cloud-upload" [size]="items().length ? 20 : 28" /></span>
+      <span class="dz-text">
+        <strong>Trascina qui i tuoi MP3</strong>
+        <span>oppure <u>sfoglia dal computer</u></span>
+      </span>
+    </button>
+    <input #fileInput type="file" accept=".mp3,audio/mpeg" multiple hidden (change)="onFileInput($event)" />
+
+    @if (rejected().length) {
+      <div class="alert error">
+        <app-icon name="alert" [size]="18" />
+        <div>
+          <strong>Alcuni file sono stati scartati</strong>
+          <ul>
+            @for (msg of rejected(); track msg) {
+              <li>{{ msg }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+
+    @if (items().length) {
+      <ul class="items">
+        @for (item of items(); track item.key) {
+          <li class="item" [class.done]="item.status === 'done'" [class.failed]="item.status === 'error'">
+            <app-cover [src]="item.coverPreview" [seed]="item.file.name" [size]="64" />
+
+            <div class="item-main">
+              @if (item.status === 'reading') {
+                <div class="reading"><span class="spinner sm"></span> Lettura dei metadati…</div>
+              } @else {
+                <div class="fields">
+                  <label class="mini">
+                    <span>Titolo *</span>
+                    <input
+                      class="input sm"
+                      [value]="item.title"
+                      (input)="setField(item.key, 'title', $event)"
+                      maxlength="200"
+                      [disabled]="locked(item)"
+                      [class.invalid]="item.status === 'error' && !item.title.trim()"
+                    />
+                  </label>
+                  <label class="mini">
+                    <span>Artista *</span>
+                    <input
+                      class="input sm"
+                      [value]="item.artist"
+                      (input)="setField(item.key, 'artist', $event)"
+                      maxlength="200"
+                      [disabled]="locked(item)"
+                      [class.invalid]="item.status === 'error' && !item.artist.trim()"
+                    />
+                  </label>
+                  <label class="mini">
+                    <span>Album</span>
+                    <input
+                      class="input sm"
+                      [value]="item.album"
+                      (input)="setField(item.key, 'album', $event)"
+                      maxlength="200"
+                      placeholder="Facoltativo"
+                      [disabled]="locked(item)"
+                    />
+                  </label>
+                  <label class="mini">
+                    <span>Genere</span>
+                    <input
+                      class="input sm"
+                      [value]="item.genre"
+                      (input)="setField(item.key, 'genre', $event)"
+                      maxlength="50"
+                      list="genre-list"
+                      placeholder="Facoltativo"
+                      [disabled]="locked(item)"
+                    />
+                  </label>
+                </div>
+              }
+
+              <div class="foot">
+                <span class="file" [title]="item.file.name">
+                  {{ item.file.name }} · {{ formatBytes(item.file.size) }}
+                  @if (item.durationSeconds) {
+                    · {{ formatDuration(item.durationSeconds) }}
+                  }
+                </span>
+                @switch (item.status) {
+                  @case ('uploading') {
+                    <span class="progress"><span [style.width.%]="item.progress"></span></span>
+                    <span class="pct">{{ item.progress.toFixed(0) }}%</span>
+                  }
+                  @case ('done') {
+                    <span class="status ok"><app-icon name="check" [size]="15" /> Caricato</span>
+                  }
+                  @case ('error') {
+                    <span class="status err"><app-icon name="alert" [size]="15" /> {{ item.error }}</span>
+                  }
+                }
+              </div>
+            </div>
+
+            @if (!locked(item)) {
+              <button type="button" class="btn-icon remove" (click)="removeItem(item)" aria-label="Rimuovi dalla lista">
+                <app-icon name="x" [size]="16" />
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <footer class="dialog-footer">
+    <span class="summary">
+      @if (items().length) {
+        {{ items().length === 1 ? '1 file selezionato' : items().length + ' file selezionati' }}
+      }
+    </span>
+    <button type="button" class="btn btn-ghost" (click)="close()" [disabled]="uploading()">
+      {{ allDone() ? 'Chiudi' : 'Annulla' }}
+    </button>
+    <button type="button" class="btn btn-primary" (click)="uploadAll()" [disabled]="!canUpload()">
+      @if (uploading()) {
+        <span class="spinner sm"></span> Caricamento…
+      } @else {
+        <app-icon name="upload" [size]="16" />
+        {{ pendingCount() > 1 ? 'Carica ' + pendingCount() + ' brani' : 'Carica' }}
+      }
+    </button>
+  </footer>
+
+  <datalist id="genre-list">
+    @for (genre of genres; track genre) {
+      <option [value]="genre"></option>
+    }
+  </datalist>
+</dialog>

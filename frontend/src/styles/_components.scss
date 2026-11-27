@@ -1,0 +1,561 @@
+// Componenti riutilizzati da più schermate.
+
+// ---------- Bottoni ----------
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.btn-lg {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 6px 18px -8px var(--accent);
+
+  &:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+
+  &:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+}
+
+.btn-ghost {
+  color: var(--text-2);
+
+  &:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+}
+
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--text-2);
+  transition: background 0.15s, color 0.15s;
+
+  &:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+// ---------- Form ----------
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  > label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  > app-icon:first-child {
+    position: absolute;
+    left: 14px;
+    color: var(--text-3);
+    pointer-events: none;
+  }
+
+  > .input {
+    padding-left: 42px;
+  }
+
+  > .trailing {
+    position: absolute;
+    right: 6px;
+  }
+}
+
+.input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  outline: none;
+  font-size: 15px;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+
+  &::placeholder {
+    color: var(--text-3);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--text) 28%, transparent);
+  }
+
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  &.invalid {
+    border-color: var(--danger);
+  }
+
+  &.invalid:focus {
+    box-shadow: 0 0 0 4px var(--danger-soft);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+
+  &.sm {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 13.5px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--danger);
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  line-height: 1.45;
+
+  &.error {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+// ---------- Spinner ----------
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+
+  &.sm {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ---------- Range (barra avanzamento e volume) ----------
+.range {
+  --p: 0%;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--text) var(--p), var(--surface-3) var(--p));
+  }
+
+  &::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--text) var(--p), var(--surface-3) var(--p));
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--text);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: var(--text);
+    opacity: 0;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    &::-webkit-slider-runnable-track {
+      background: linear-gradient(to right, var(--accent) var(--p), var(--surface-3) var(--p));
+    }
+
+    &::-moz-range-track {
+      background: linear-gradient(to right, var(--accent) var(--p), var(--surface-3) var(--p));
+    }
+
+    &::-webkit-slider-thumb {
+      opacity: 1;
+    }
+
+    &::-moz-range-thumb {
+      opacity: 1;
+    }
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+// ---------- Dialog nativo ----------
+.dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  max-height: min(88vh, 860px);
+  overflow: hidden;
+
+  &[open] {
+    animation: dialog-in 0.3s var(--ease);
+  }
+
+  &::backdrop {
+    background: var(--overlay);
+    backdrop-filter: blur(6px);
+    animation: fade-in 0.3s var(--ease);
+  }
+}
+
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 20px;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// ---------- Intestazione delle pagine (Libreria, Preferiti) ----------
+.page-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  padding: 36px 32px 32px;
+  margin: 0 -32px;
+  background:
+    radial-gradient(ellipse 60% 120% at 0% 0%, var(--hero-a), transparent 70%),
+    radial-gradient(ellipse 50% 100% at 100% 0%, var(--hero-b), transparent 70%);
+
+  .hero-art {
+    display: grid;
+    place-items: center;
+    width: 184px;
+    height: 184px;
+    flex-shrink: 0;
+    border-radius: var(--radius-lg);
+    color: #fff;
+    background: linear-gradient(140deg, #6e5cff, #3b2bb8 60%, #1f1760);
+    box-shadow: 0 24px 50px -20px rgb(59 43 184 / 0.7);
+
+    &.liked {
+      background: linear-gradient(140deg, #ff6aa8, #b4337b 55%, #5b1440);
+      box-shadow: 0 24px 50px -20px rgb(180 51 123 / 0.7);
+    }
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+  }
+
+  h1 {
+    margin: 6px 0 14px;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-2);
+
+    strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+  }
+
+  .dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  .avatar-xs {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+}
+
+.page-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0 20px;
+
+  .spacer {
+    flex: 1;
+  }
+}
+
+.play-fab {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 12px 28px -10px var(--accent);
+  transition: transform 0.2s var(--ease), background 0.15s;
+
+  &:hover:not(:disabled) {
+    transform: scale(1.05);
+    background: var(--accent-hover);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+  }
+}
+
+// ---------- Stato vuoto ----------
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 56px 24px 72px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
+
+  .empty-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 20px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  p {
+    max-width: 420px;
+    margin-bottom: 24px;
+    color: var(--text-2);
+  }
+
+  .hint {
+    margin: 16px 0 0;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+}
+
+// ---------- Skeleton ----------
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+// ---------- Equalizzatore animato (brano in riproduzione) ----------
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+
+  i {
+    width: 3px;
+    border-radius: 1px;
+    background: var(--accent);
+    animation: eq 0.9s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: -0.3s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: -0.6s;
+    }
+  }
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    height: 4px;
+  }
+
+  50% {
+    height: 14px;
+  }
+}
+
+@media (max-width: 860px) {
+  .page-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px 16px;
+    margin: 0 -16px;
+
+    .hero-art {
+      width: 120px;
+      height: 120px;
+    }
+  }
+}

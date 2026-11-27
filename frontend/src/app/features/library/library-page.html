@@ -1,0 +1,75 @@
+<section class="page-hero">
+  <div class="hero-art"><app-icon name="library" [size]="64" [stroke]="1.5" /></div>
+  <div>
+    <span class="eyebrow">Libreria</span>
+    <h1>La tua musica</h1>
+    <p class="hero-meta">
+      <span class="avatar-xs">{{ userInitials() }}</span>
+      <strong>{{ auth.user()?.username }}</strong>
+      <span class="dot"></span>
+      {{ countLabel() }}
+      @if (library.songs().length) {
+        <span class="dot"></span>
+        {{ durationLabel() }}
+      }
+    </p>
+  </div>
+</section>
+
+<div class="page-toolbar">
+  <button
+    type="button"
+    class="play-fab"
+    (click)="playAll()"
+    [disabled]="!songs().length"
+    [attr.aria-label]="playingHere() ? 'Pausa' : 'Riproduci tutto'"
+  >
+    <app-icon [name]="playingHere() ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="22" />
+  </button>
+  <button
+    type="button"
+    class="btn-icon"
+    (click)="shuffle()"
+    [disabled]="!songs().length"
+    aria-label="Riproduzione casuale"
+    title="Riproduzione casuale"
+  >
+    <app-icon name="shuffle" [size]="20" />
+  </button>
+  <span class="spacer"></span>
+  @if (library.songs().length) {
+    <button type="button" class="btn btn-secondary" (click)="upload.open()">
+      <app-icon name="plus" [size]="17" /> Aggiungi brani
+    </button>
+  }
+</div>
+
+@if (library.loading() && !library.loaded()) {
+  <app-song-list-skeleton />
+} @else if (library.error()) {
+  <div class="empty-state">
+    <span class="empty-icon"><app-icon name="alert" [size]="30" /></span>
+    <h2>Qualcosa è andato storto</h2>
+    <p>{{ library.error() }}</p>
+    <button type="button" class="btn btn-secondary" (click)="library.load()">Riprova</button>
+  </div>
+} @else if (!library.songs().length) {
+  <div class="empty-state">
+    <span class="empty-icon"><app-icon name="cloud-upload" [size]="30" /></span>
+    <h2>La tua libreria è vuota</h2>
+    <p>Carica i brani MP3 che hai sul computer: resteranno qui ogni volta che accedi, pronti da ascoltare.</p>
+    <button type="button" class="btn btn-primary btn-lg" (click)="upload.open()">
+      <app-icon name="upload" [size]="18" /> Carica i tuoi primi brani
+    </button>
+    <p class="hint">Oppure trascina i file direttamente in questa pagina.</p>
+  </div>
+} @else if (!songs().length) {
+  <div class="empty-state">
+    <span class="empty-icon"><app-icon name="search" [size]="30" /></span>
+    <h2>Nessun risultato</h2>
+    <p>Nessun brano corrisponde a “{{ library.query() }}”. Prova con un altro titolo, artista o album.</p>
+    <button type="button" class="btn btn-secondary" (click)="library.query.set('')">Azzera ricerca</button>
+  </div>
+} @else {
+  <app-song-list [songs]="songs()" />
+}
