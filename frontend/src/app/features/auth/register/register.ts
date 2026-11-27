@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -10,6 +10,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { EMAIL_PATTERN, USERNAME_PATTERN } from '../../../core/config';
+import { PortalService } from '../../../core/ui/portal.service';
 import { errorMessage } from '../../../core/utils/errors';
 import { Icon } from '../../../shared/icon/icon';
 import { AuthLayout } from '../auth-layout/auth-layout';
@@ -34,6 +35,8 @@ const STRENGTH_LABELS = ['', 'Debole', 'Discreta', 'Buona', 'Ottima'];
 export class Register {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly portal = inject(PortalService);
+  private readonly submitButton = viewChild<ElementRef<HTMLElement>>('submitButton');
 
   protected readonly form = inject(NonNullableFormBuilder).group(
     {
@@ -98,7 +101,15 @@ export class Register {
     this.submitting.set(true);
     const { username, email, password } = this.form.getRawValue();
     this.auth.register({ username, email, password }).subscribe({
-      next: () => void this.router.navigateByUrl('/'),
+      next: (session) =>
+        void this.portal.play(
+          {
+            title: `Benvenuto, ${session.user.username}`,
+            subtitle: 'stiamo accordando gli strumenti',
+            origin: this.submitButton()?.nativeElement,
+          },
+          () => this.router.navigateByUrl('/'),
+        ),
       error: (e: unknown) => {
         this.error.set(errorMessage(e, 'Registrazione non riuscita, riprova.'));
         this.submitting.set(false);
