@@ -2,44 +2,11 @@ const fs = require('fs');
 const db = require('../config/db');
 const HttpError = require('../utils/HttpError');
 const { toAbsolute, toRelative } = require('../utils/paths');
+const { songSelect, toSongDto, parseId, optionalText } = require('../utils/songs');
 
-const SONG_COLUMNS = `
-  s.id, s.title, s.artist, s.album, s.genre, s.duration_seconds, s.file_name,
-  s.file_size_bytes, s.mime_type, s.cover_url, s.play_count, s.created_at,
-  s.uploaded_by, u.username AS uploaded_by_username
-`;
-
-function toSongDto(row) {
-  return {
-    id: row.id,
-    title: row.title,
-    artist: row.artist,
-    album: row.album,
-    genre: row.genre,
-    durationSeconds: row.duration_seconds,
-    fileName: row.file_name,
-    fileSizeBytes: Number(row.file_size_bytes),
-    mimeType: row.mime_type,
-    coverUrl: row.cover_url,
-    playCount: row.play_count,
-    createdAt: row.created_at,
-    uploadedBy: { id: row.uploaded_by, username: row.uploaded_by_username },
-    streamUrl: `/api/songs/${row.id}/stream`,
-  };
-}
-
-function parseId(value) {
-  const id = Number(value);
-  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'ID non valido');
-  return id;
-}
-
-function optionalText(value, max) {
-  if (value === undefined || value === null) return null;
-  const text = String(value).trim();
-  if (!text) return null;
-  if (text.length > max) throw new HttpError(400, `Testo troppo lungo (max ${max} caratteri)`);
-  return text;
+async function findSong(id, userId) {
+  const { rows } = await db.query(`${songSelect('$2')} WHERE s.id = $1`, [id, userId]);
+  return rows[0] ?? null;
 }
 
 // Controlla i primi byte: un vero mp3 inizia con "ID3" (tag) o con un frame sync MPEG (0xFFEx)
@@ -60,27 +27,24 @@ function removeFile(absolutePath) {
   fs.promises.unlink(absolutePath).catch(() => {});
 }
 
-// GET /api/songs?search=&mine=true&limit=&offset=
+// GET /api/songs?search=&mine=true&liked=true&limit=&offset=
 async function listSongs(req, res) {
-  const params = [];
+  const params = [req.user.id];
   const where = [];
 
   if (req.query.search) {
     params.push(`%${String(req.query.search).trim()}%`);
     where.push(`(s.title ILIKE $${params.length} OR s.artist ILIKE $${params.length} OR s.album ILIKE $${params.length})`);
   }
-  if (req.query.mine === 'true') {
-    params.push(req.user.id);
-    where.push(`s.uploaded_by = $${params.length}`);
-  }
+  if (req.query.mine === 'true') where.push('s.uploaded_by = $1');
+  if (req.query.liked === 'true') where.push('f.user_id IS NOT NULL');
 
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
   const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
   params.push(limit, offset);
 
   const { rows } = await db.query(
-    `SELECT ${SONG_COLUMNS}
-     FROM songs s JOIN users u ON u.id = s.uploaded_by
+    `${songSelect('$1')}
      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
      ORDER BY s.created_at DESC, s.id DESC
      LIMIT $${params.length - 1} OFFSET $${params.length}`,
@@ -92,13 +56,9 @@ async function listSongs(req, res) {
 
 // GET /api/songs/:id
 async function getSong(req, res) {
-  const id = parseId(req.params.id);
-  const { rows } = await db.query(
-    `SELECT ${SONG_COLUMNS} FROM songs s JOIN users u ON u.id = s.uploaded_by WHERE s.id = $1`,
-    [id],
-  );
-  if (rows.length === 0) throw new HttpError(404, 'Canzone non trovata');
-  res.json(toSongDto(rows[0]));
+  const song = await findSong(parseId(req.params.id), req.user.id);
+  if (!song) throw new HttpError(404, 'Canzone non trovata');
+  res.json(toSongDto(song));
 }
 
 // POST /api/songs   multipart/form-data: file (.mp3), title, artist, album?, genre?, durationSeconds?
@@ -131,11 +91,7 @@ async function uploadSong(req, res) {
         toRelative(absolutePath), req.file.size, req.user.id],
     );
 
-    const song = await db.query(
-      `SELECT ${SONG_COLUMNS} FROM songs s JOIN users u ON u.id = s.uploaded_by WHERE s.id = $1`,
-      [rows[0].id],
-    );
-    res.status(201).json(toSongDto(song.rows[0]));
+    res.status(201).json(toSongDto(await findSong(rows[0].id, req.user.id)));
   } catch (err) {
     // Se qualcosa va storto non lasciamo file orfani su disco
     removeFile(absolutePath);
@@ -219,4 +175,24 @@ async function deleteSong(req, res) {
   res.status(204).end();
 }
 
-module.exports = { listSongs, getSong, uploadSong, streamSong, deleteSong };
+// PUT /api/songs/:id/like   aggiunge ai preferiti (idempotente)
+async function likeSong(req, res) {
+  const id = parseId(req.params.id);
+  const { rowCount } = await db.query('SELECT 1 FROM songs WHERE id = $1', [id]);
+  if (rowCount === 0) throw new HttpError(404, 'Canzone non trovata');
+
+  await db.query(
+    'INSERT INTO favorites (user_id, song_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+    [req.user.id, id],
+  );
+  res.status(204).end();
+}
+
+// DELETE /api/songs/:id/like   toglie dai preferiti (idempotente)
+async function unlikeSong(req, res) {
+  const id = parseId(req.params.id);
+  await db.query('DELETE FROM favorites WHERE user_id = $1 AND song_id = $2', [req.user.id, id]);
+  res.status(204).end();
+}
+
+module.exports = { listSongs, getSong, uploadSong, streamSong, deleteSong, likeSong, unlikeSong };
