@@ -39,11 +39,22 @@ Tutte le rotte tranne register/login/health richiedono `Authorization: Bearer <t
 | POST | `/api/auth/register` | `{ username, email, password }` → `{ token, user }` |
 | POST | `/api/auth/login` | `{ email, password }` (va bene anche lo username) → `{ token, user }` |
 | GET | `/api/auth/me` | Utente loggato |
-| GET | `/api/songs` | Elenco canzoni. Query: `search`, `mine=true`, `limit`, `offset` |
+| GET | `/api/songs` | Elenco canzoni, ognuna con `liked`. Query: `search`, `mine=true`, `liked=true`, `limit`, `offset` |
 | GET | `/api/songs/:id` | Dettaglio canzone |
 | POST | `/api/songs` | Upload `multipart/form-data`: `file` (.mp3, obbligatorio), `title`, `artist`, `album`, `genre`, `durationSeconds` |
 | GET | `/api/songs/:id/stream` | Audio con supporto `Range`. Accetta anche `?token=<jwt>` |
 | DELETE | `/api/songs/:id` | Elimina la canzone (solo chi l'ha caricata) |
+| PUT | `/api/songs/:id/like` | Aggiunge ai preferiti |
+| DELETE | `/api/songs/:id/like` | Toglie dai preferiti |
+| GET | `/api/playlists` | Playlist dell'utente, con `songIds` (in ordine) e durata totale |
+| POST | `/api/playlists` | `{ name, description? }` → nuova playlist |
+| GET | `/api/playlists/:id` | Playlist con l'elenco completo dei brani (`songs`) |
+| PATCH | `/api/playlists/:id` | `{ name?, description? }` → rinomina / modifica |
+| DELETE | `/api/playlists/:id` | Elimina la playlist (i brani restano in libreria) |
+| POST | `/api/playlists/:id/songs` | `{ songId }` → aggiunge in fondo (solo brani propri, `409` se già presente) |
+| DELETE | `/api/playlists/:id/songs/:songId` | Toglie il brano dalla playlist |
+
+Le playlist sono visibili e modificabili solo dal loro proprietario (per gli altri rispondono `404`).
 
 ### Uso dal frontend Angular
 
