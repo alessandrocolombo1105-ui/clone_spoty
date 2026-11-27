@@ -1,0 +1,44 @@
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Gli MP3 possono pesare fino a 50 MB.
+    client_max_body_size 60m;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # DNS interno di Docker: il backend viene risolto a ogni richiesta,
+    # così nginx parte anche se il backend non è (ancora) avviato.
+    resolver 127.0.0.11 valid=30s ipv6=off;
+
+    # /api/... -> backend (stesso percorso, es. /api/songs)
+    location /api/ {
+        set $backend_upstream ${BACKEND_URL};
+        proxy_pass $backend_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_request_buffering off;
+        proxy_read_timeout 120s;
+    }
+
+    # File con hash nel nome: cache lunga.
+    location ~* \.(?:js|css|woff2?)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Single Page App: ogni rotta sconosciuta torna a index.html.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}
