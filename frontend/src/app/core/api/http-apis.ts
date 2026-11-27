@@ -1,17 +1,18 @@
-import { HttpClient, HttpEventType } from '@angular/common/http';
+import { HttpClient, HttpEventType, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, filter, map } from 'rxjs';
+import { EMPTY, Observable, expand, filter, map, of, reduce, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { TokenStorage } from '../auth/token-storage';
 import { AuthSession, LoginRequest, RegisterRequest, Song, SongUpload, UploadEvent, User } from '../models';
 import { AuthApi, SongsApi } from './apis';
 import { toSession, toSong, toUser } from './mappers';
 
 const API = environment.apiUrl;
 
-/**
- * Implementazione reale. Gli endpoint sono una proposta (vedi README):
- * quando il backend sarà pronto si adattano solo i percorsi qui.
- */
+/** Massimo consentito dal backend per `limit` su GET /api/songs. */
+const PAGE_SIZE = 100;
+
+/** Client delle rotte /api/auth del backend Express. */
 @Injectable()
 export class HttpAuthApi extends AuthApi {
   private readonly http = inject(HttpClient);
@@ -29,15 +30,32 @@ export class HttpAuthApi extends AuthApi {
   }
 }
 
+/** Client delle rotte /api/songs del backend Express. */
 @Injectable()
 export class HttpSongsApi extends SongsApi {
   private readonly http = inject(HttpClient);
+  private readonly storage = inject(TokenStorage);
 
+  /** Solo i brani dell'utente (`mine=true`), scaricando tutte le pagine. */
   list(): Observable<Song[]> {
-    return this.http.get<unknown[]>(`${API}/songs`).pipe(map((rows) => rows.map(toSong)));
+    const page = (offset: number) =>
+      this.http.get<unknown[]>(`${API}/songs`, {
+        params: new HttpParams().set('mine', 'true').set('limit', PAGE_SIZE).set('offset', offset),
+      });
+
+    let offset = 0;
+    return page(0).pipe(
+      expand((rows) => {
+        if (rows.length < PAGE_SIZE) return EMPTY;
+        offset += PAGE_SIZE;
+        return page(offset);
+      }),
+      reduce((all, rows) => all.concat(rows.map(toSong)), [] as Song[]),
+    );
   }
 
   upload(data: SongUpload): Observable<UploadEvent> {
+    // Il backend accetta un solo file (campo "file"): la copertina non viene inviata.
     const form = new FormData();
     form.append('file', data.file, data.file.name);
     form.append('title', data.title);
@@ -45,7 +63,6 @@ export class HttpSongsApi extends SongsApi {
     if (data.album) form.append('album', data.album);
     if (data.genre) form.append('genre', data.genre);
     if (data.durationSeconds) form.append('durationSeconds', String(data.durationSeconds));
-    if (data.cover) form.append('cover', data.cover, 'cover');
 
     return this.http
       .post(`${API}/songs`, form, { reportProgress: true, observe: 'events' })
@@ -68,18 +85,24 @@ export class HttpSongsApi extends SongsApi {
   }
 
   setLiked(id: number, liked: boolean): Observable<void> {
+    if (!environment.features.favorites) {
+      return throwError(() => new Error('Preferiti non ancora disponibili sul server'));
+    }
     const url = `${API}/songs/${id}/like`;
     return liked ? this.http.put<void>(url, {}) : this.http.delete<void>(url);
   }
 
-  recordPlay(id: number): Observable<void> {
-    return this.http.post<void>(`${API}/songs/${id}/play`, {});
+  /** Il backend conta l'ascolto da solo quando parte lo stream: niente da chiamare. */
+  recordPlay(): Observable<void> {
+    return of(undefined);
   }
 
+  /**
+   * URL di streaming diretto: il backend accetta il token in query perché <audio> non può
+   * inviare header, e supporta Range, quindi la riproduzione parte subito e il seek funziona.
+   */
   getAudioUrl(song: Song): Observable<string> {
-    // Scaricato come blob così il token JWT viaggia nell'header (il tag <audio> non può inviarlo).
-    return this.http
-      .get(`${API}/songs/${song.id}/stream`, { responseType: 'blob' })
-      .pipe(map((blob) => URL.createObjectURL(blob)));
+    const token = this.storage.token ?? '';
+    return of(`${API}/songs/${song.id}/stream?token=${encodeURIComponent(token)}`);
   }
 }
