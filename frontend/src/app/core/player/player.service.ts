@@ -3,6 +3,7 @@ import { Subscription } from 'rxjs';
 import { SongsApi } from '../api/apis';
 import { Song } from '../models';
 import { ToastService } from '../ui/toast.service';
+import { AudioAnalyser } from './audio-analyser.service';
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
@@ -13,6 +14,7 @@ const VOLUME_KEY = 'cs.volume';
 export class PlayerService {
   private readonly api = inject(SongsApi);
   private readonly toast = inject(ToastService);
+  private readonly analyser = inject(AudioAnalyser);
   private readonly audio = new Audio();
   private objectUrl: string | null = null;
   private loading?: Subscription;
@@ -33,8 +35,14 @@ export class PlayerService {
     const a = this.audio;
     a.preload = 'auto';
     a.volume = this.volume();
-    a.addEventListener('play', () => this.isPlaying.set(true));
-    a.addEventListener('pause', () => this.isPlaying.set(false));
+    a.addEventListener('play', () => {
+      this.isPlaying.set(true);
+      this.analyser.setActive(true);
+    });
+    a.addEventListener('pause', () => {
+      this.isPlaying.set(false);
+      this.analyser.setActive(false);
+    });
     a.addEventListener('timeupdate', () => this.currentTime.set(a.currentTime));
     a.addEventListener('durationchange', () => {
       if (Number.isFinite(a.duration)) this.duration.set(a.duration);
@@ -195,7 +203,16 @@ export class PlayerService {
     });
   }
 
+  /** Salta a un brano già in coda (usato dalla lista "A seguire"). */
+  jumpTo(index: number): void {
+    if (index < 0 || index >= this.queue().length) return;
+    this.index.set(index);
+    this.load();
+  }
+
   private play(): void {
+    // Il contesto audio va creato dopo un gesto dell'utente: il primo play è il momento giusto.
+    this.analyser.attach(this.audio);
     this.audio.play().catch(() => {
       this.isPlaying.set(false);
       this.isLoading.set(false);

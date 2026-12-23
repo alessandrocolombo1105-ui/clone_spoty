@@ -1,30 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { LibraryService } from '../../core/library/library.service';
 import { PlayerService } from '../../core/player/player.service';
-import { formatDuration } from '../../core/utils/format';
+import { LayoutService } from '../../core/ui/layout.service';
 import { Cover } from '../../shared/cover/cover';
 import { Icon } from '../../shared/icon/icon';
+import { MagneticDirective } from '../../shared/interactions/tilt.directive';
+import { SeekBar } from '../../shared/seek-bar/seek-bar';
+import { Visualizer } from '../../shared/visualizer/visualizer';
 
 @Component({
   selector: 'app-player-bar',
-  imports: [Icon, Cover],
+  imports: [Icon, Cover, SeekBar, Visualizer, MagneticDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './player-bar.html',
   styleUrl: './player-bar.scss',
+  host: { '[class.has-song]': '!!player.current()', '[class.playing]': 'player.isPlaying()' },
 })
 export class PlayerBar {
   protected readonly player = inject(PlayerService);
+  protected readonly layout = inject(LayoutService);
   private readonly library = inject(LibraryService);
-  protected readonly format = formatDuration;
 
-  /** Valore mentre l'utente trascina la barra, così il tempo non "salta". */
-  private readonly seeking = signal<number | null>(null);
-
-  protected readonly position = computed(() => this.seeking() ?? this.player.currentTime());
-  protected readonly progress = computed(() => {
-    const d = this.player.duration();
-    return d > 0 ? Math.min(100, (this.position() / d) * 100) : 0;
-  });
   protected readonly liked = computed(() => {
     const song = this.player.current();
     return !!song && this.library.songs().some((s) => s.id === song.id && s.liked);
@@ -38,15 +34,6 @@ export class PlayerBar {
     ({ off: 'Ripeti: disattivato', all: 'Ripeti: tutti', one: 'Ripeti: brano' })[this.player.repeat()],
   );
 
-  protected onSeekInput(event: Event): void {
-    this.seeking.set(Number((event.target as HTMLInputElement).value));
-  }
-
-  protected onSeekCommit(event: Event): void {
-    this.player.seek(Number((event.target as HTMLInputElement).value));
-    this.seeking.set(null);
-  }
-
   protected onVolume(event: Event): void {
     this.player.setVolume(Number((event.target as HTMLInputElement).value) / 100);
   }
@@ -55,5 +42,9 @@ export class PlayerBar {
     const current = this.player.current();
     const song = current && this.library.songs().find((s) => s.id === current.id);
     if (song) this.library.toggleLike(song);
+  }
+
+  protected openNowPlaying(): void {
+    if (this.player.current()) this.layout.nowPlayingOpen.set(true);
   }
 }

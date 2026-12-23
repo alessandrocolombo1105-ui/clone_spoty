@@ -1,0 +1,61 @@
+<dialog
+  #dialog
+  class="dialog palette"
+  aria-label="Comandi rapidi"
+  (close)="close()"
+  (click)="onBackdrop($event)"
+>
+  <div class="search">
+    <app-icon name="search" [size]="20" />
+    <input
+      #input
+      type="text"
+      placeholder="Cerca brani, playlist o comandi…"
+      [value]="query()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+      aria-label="Cerca"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <kbd>esc</kbd>
+  </div>
+
+  <div class="results" role="listbox">
+    @for (item of items(); track item.id; let i = $index) {
+      @if (isFirstOfGroup(i)) {
+        <span class="group">{{ item.group }}</span>
+      }
+      <button
+        type="button"
+        class="item"
+        role="option"
+        [class.active]="i === active()"
+        [attr.aria-selected]="i === active()"
+        (mouseenter)="active.set(i)"
+        (click)="run(item)"
+      >
+        @if (item.cover; as c) {
+          <app-cover [src]="c.src" [seed]="c.seed" [size]="36" />
+        } @else if (item.icon) {
+          <span class="item-icon"><app-icon [name]="item.icon" [size]="17" /></span>
+        }
+        <span class="item-text">
+          <span class="item-label">{{ item.label }}</span>
+          @if (item.hint) {
+            <span class="item-hint">{{ item.hint }}</span>
+          }
+        </span>
+        <span class="enter"><app-icon name="corner-down-left" [size]="14" /></span>
+      </button>
+    } @empty {
+      <p class="empty">Nessun risultato per “{{ query() }}”</p>
+    }
+  </div>
+
+  <footer class="foot">
+    <span><kbd>↑</kbd><kbd>↓</kbd> naviga</span>
+    <span><kbd>↵</kbd> apri</span>
+    <span class="brand"><app-icon name="sparkles" [size]="14" /> Comandi rapidi</span>
+  </footer>
+</dialog>

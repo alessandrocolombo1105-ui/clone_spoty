@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { PortalService } from '../../../core/ui/portal.service';
 import { errorMessage } from '../../../core/utils/errors';
 import { Icon } from '../../../shared/icon/icon';
 import { AuthLayout } from '../auth-layout/auth-layout';
@@ -16,6 +17,8 @@ import { AuthLayout } from '../auth-layout/auth-layout';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly portal = inject(PortalService);
+  private readonly submitButton = viewChild<ElementRef<HTMLElement>>('submitButton');
 
   /** Pagina da cui si era stati rimandati al login (query param ?redirect=). */
   readonly redirect = input<string>();
@@ -45,9 +48,16 @@ export class Login {
     }
     this.submitting.set(true);
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => {
+      next: (session) => {
         const target = this.redirect();
-        void this.router.navigateByUrl(target?.startsWith('/') ? target : '/');
+        void this.portal.play(
+          {
+            title: `Ciao, ${session.user.username}`,
+            subtitle: 'la tua musica ti stava aspettando',
+            origin: this.submitButton()?.nativeElement,
+          },
+          () => this.router.navigateByUrl(target?.startsWith('/') ? target : '/'),
+        );
       },
       error: (e: unknown) => {
         this.error.set(errorMessage(e, 'Accesso non riuscito, riprova.'));

@@ -12,7 +12,7 @@
   @for (song of songs(); track song.id; let i = $index) {
     @let current = isCurrent(song);
     @let playing = current && player.isPlaying();
-    <div class="row" role="row" [class.current]="current" (dblclick)="play(i)">
+    <div class="row" role="row" [class.current]="current" [style.--i]="i < 20 ? i : 20" (dblclick)="play(i)">
       <span class="c-idx" role="cell">
         <span class="num">
           @if (playing) {

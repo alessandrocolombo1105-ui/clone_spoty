@@ -1,0 +1,133 @@
+@if (layout.nowPlayingOpen() && song(); as s) {
+  <div class="np" role="dialog" aria-modal="true" aria-label="In riproduzione" [class.playing]="player.isPlaying()">
+    <div class="np-bg" aria-hidden="true">
+      @if (s.coverUrl) {
+        <img [src]="s.coverUrl" alt="" />
+      }
+      <app-liquid class="np-liquid" [speed]="1.3" [scale]="0.8" [quality]="0.4" [dark]="true" />
+      <span class="np-veil"></span>
+      <span class="np-grain"></span>
+    </div>
+
+    <header class="np-top">
+      <button type="button" class="btn-icon close" (click)="close()" aria-label="Chiudi" title="Chiudi (Esc)">
+        <app-icon name="chevron-down" [size]="22" />
+      </button>
+      <span class="np-eyebrow">
+        <span class="live"></span>
+        In riproduzione
+      </span>
+      <span class="np-count mono">{{ player.index() + 1 }} / {{ player.queue().length }}</span>
+    </header>
+
+    <div class="np-body">
+      <section class="stage" [appTilt]="10">
+        <app-visualizer class="ring" mode="ring" [count]="64" />
+        <div class="record">
+          <div class="vinyl">
+            <div class="label">
+              <app-cover [src]="s.coverUrl" [seed]="s.title + s.artist" [fluid]="true" />
+            </div>
+          </div>
+        </div>
+        <div class="sleeve">
+          <app-cover [src]="s.coverUrl" [seed]="s.title + s.artist" [fluid]="true" />
+          <span class="sheen"></span>
+        </div>
+      </section>
+
+      <section class="info">
+        @if (s.album || s.genre) {
+          <p class="kicker">
+            {{ s.album }}
+            @if (s.album && s.genre) {
+              <span class="sep">·</span>
+            }
+            {{ s.genre }}
+          </p>
+        }
+        <h1 class="np-title">{{ s.title }}</h1>
+        <p class="np-artist"><span class="serif">di</span> {{ s.artist }}</p>
+
+        <app-seek-bar [large]="true" />
+
+        <div class="np-controls">
+          <button
+            type="button"
+            class="btn-icon"
+            [class.on]="player.shuffle()"
+            (click)="player.toggleShuffle()"
+            aria-label="Riproduzione casuale"
+          >
+            <app-icon name="shuffle" [size]="20" />
+          </button>
+          <button type="button" class="btn-icon big" (click)="player.previous()" aria-label="Precedente">
+            <app-icon name="skip-back" [filled]="true" [size]="26" />
+          </button>
+          <button
+            type="button"
+            class="np-play"
+            appMagnetic="10"
+            (click)="player.toggle()"
+            [attr.aria-label]="player.isPlaying() ? 'Pausa' : 'Riproduci'"
+          >
+            <app-icon [name]="player.isPlaying() ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="30" />
+          </button>
+          <button type="button" class="btn-icon big" (click)="player.next()" aria-label="Successivo">
+            <app-icon name="skip-forward" [filled]="true" [size]="26" />
+          </button>
+          <button
+            type="button"
+            class="btn-icon"
+            [class.on]="player.repeat() !== 'off'"
+            (click)="player.cycleRepeat()"
+            [attr.aria-label]="repeatLabel()"
+          >
+            <app-icon [name]="player.repeat() === 'one' ? 'repeat-one' : 'repeat'" [size]="20" />
+          </button>
+        </div>
+
+        <div class="np-extra">
+          <button
+            type="button"
+            class="btn-icon like"
+            [class.liked]="liked()"
+            (click)="toggleLike()"
+            [attr.aria-label]="liked() ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+          >
+            <app-icon name="heart" [filled]="liked()" [size]="20" />
+          </button>
+          <div class="np-volume">
+            <app-icon [name]="volumePercent() === 0 ? 'volume-x' : 'volume-2'" [size]="18" />
+            <input
+              type="range"
+              class="range"
+              min="0"
+              max="100"
+              [value]="volumePercent()"
+              [style.--p]="volumePercent() + '%'"
+              (input)="onVolume($event)"
+              aria-label="Volume"
+            />
+          </div>
+        </div>
+
+        @if (upcoming().length) {
+          <div class="queue">
+            <span class="queue-label">A seguire</span>
+            @for (item of upcoming(); track item.index) {
+              <button type="button" class="queue-item" (click)="player.jumpTo(item.index)" [style.--i]="$index">
+                <app-cover [src]="item.song.coverUrl" [seed]="item.song.title + item.song.artist" [size]="40" />
+                <span class="q-text">
+                  <span class="q-title">{{ item.song.title }}</span>
+                  <span class="q-artist">{{ item.song.artist }}</span>
+                </span>
+                <span class="q-dur mono">{{ format(item.song.durationSeconds) }}</span>
+              </button>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+}

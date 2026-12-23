@@ -1,13 +1,39 @@
+@use '../../../styles/mixins' as m;
+
 :host {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 24px;
-  padding: 0 20px;
-  background: var(--bg-elevated);
-  border-top: 1px solid var(--border);
+  display: block;
   position: relative;
   z-index: 5;
+  padding: 0 var(--gutter) var(--gutter);
+}
+
+.dock {
+  @include m.glass(true);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  height: var(--player-h);
+  padding: 0 18px 0 14px;
+  border-radius: var(--radius-xl);
+
+  // Alone colorato che respira con i bassi quando suona
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--gradient);
+    opacity: 0;
+    filter: blur(24px);
+    transition: opacity 0.8s var(--ease);
+  }
+}
+
+:host(.playing) .dock::before {
+  opacity: calc(0.18 + var(--beat) * 0.5);
 }
 
 // ---------- Brano corrente ----------
@@ -18,37 +44,79 @@
   min-width: 0;
 }
 
-.idle-cover {
+.art {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 12px;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.6);
+  transition: transform 0.35s var(--spring);
+
+  &:hover {
+    transform: scale(1.06) rotate(-2deg);
+  }
+
+  &:hover .art-hover {
+    opacity: 1;
+  }
+}
+
+.art-hover {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  border-radius: 9px;
+  color: #fff;
+  background: rgb(0 0 0 / 0.45);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.idle-art {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface-2);
   color: var(--text-3);
+  box-shadow: inset 0 0 0 1px var(--border);
+
+  app-icon {
+    animation: spin 8s linear infinite;
+  }
 }
 
 .meta {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
 }
 
 .title {
-  font-size: 14px;
+  max-width: 100%;
+  font-size: 14.5px;
   font-weight: 600;
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 
+  &:not(.idle):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   &.idle {
     color: var(--text-2);
-    font-weight: 500;
+    font-weight: 550;
   }
 }
 
 .artist {
+  max-width: 100%;
   font-size: 12.5px;
   color: var(--text-2);
   white-space: nowrap;
@@ -56,12 +124,32 @@
   text-overflow: ellipsis;
 }
 
+.mini-viz {
+  width: 46px;
+  height: 22px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+:host(.playing) .mini-viz {
+  opacity: 1;
+}
+
 .like {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
 
-  &.on {
-    color: #ec4899;
+  &.liked {
+    color: var(--like);
+    animation: pop 0.45s var(--spring);
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.35);
   }
 }
 
@@ -70,61 +158,52 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .controls {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
+  gap: 6px;
 
-.ctrl {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  color: var(--text-2);
-  transition: color 0.15s, transform 0.15s;
-
-  &:hover:not(:disabled) {
-    color: var(--text);
+  .btn-icon {
+    width: 36px;
+    height: 36px;
   }
 
-  &:disabled {
-    opacity: 0.35;
-  }
+  .btn-icon.on {
+    background: none;
+    position: relative;
 
-  &.on {
-    color: var(--accent);
-  }
-
-  &.on::after {
-    content: '';
-    position: absolute;
-    bottom: 1px;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: currentColor;
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+    }
   }
 }
 
 .play {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin: 0 4px;
+  width: 44px;
+  height: 44px;
+  margin: 0 6px;
   border-radius: 50%;
   background: var(--text);
   color: var(--bg);
-  transition: transform 0.15s var(--ease), opacity 0.15s;
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.5);
 
   &:hover:not(:disabled) {
-    transform: scale(1.06);
+    scale: 1.08;
+  }
+
+  &:active:not(:disabled) {
+    scale: 0.92;
   }
 
   &:disabled {
@@ -132,23 +211,8 @@
   }
 }
 
-.timeline {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 600px;
-}
-
-.time {
-  min-width: 38px;
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-3);
-
-  &:first-child {
-    text-align: right;
-  }
+app-seek-bar {
+  max-width: 620px;
 }
 
 // ---------- Volume ----------
@@ -156,7 +220,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
 }
 
 .volume {
@@ -164,31 +228,40 @@
 }
 
 @media (max-width: 860px) {
-  :host {
+  .dock {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    padding: 10px 12px 12px;
+    gap: 10px;
+    height: 76px;
+    padding: 0 10px;
   }
 
   .right,
   .secondary,
-  .time {
+  .mini-viz {
     display: none;
   }
 
   .controls {
-    gap: 2px;
-  }
-
-  .timeline {
-    position: absolute;
-    top: -8px;
-    left: 0;
-    right: 0;
-    max-width: none;
+    gap: 0;
   }
 
   .center {
     position: static;
+  }
+
+  app-seek-bar {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: -2px;
+    max-width: none;
+
+    ::ng-deep .time {
+      display: none;
+    }
+  }
+
+  .art app-cover {
+    --cover-size: 48px !important;
   }
 }

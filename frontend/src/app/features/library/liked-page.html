@@ -1,13 +1,12 @@
 <section class="page-hero">
-  <div class="hero-art liked"><app-icon name="heart" [size]="64" [filled]="true" [stroke]="0" /></div>
+  <app-cover-stack [songs]="library.liked()" icon="heart" variant="liked" />
   <div>
     <span class="eyebrow">Raccolta</span>
-    <h1>Preferiti</h1>
+    <h1>I tuoi <span class="serif gradient-text">preferiti</span></h1>
     <p class="hero-meta">
-      {{ countLabel() }}
+      <span class="stat"><strong>{{ library.liked().length }}</strong> brani</span>
       @if (library.liked().length) {
-        <span class="dot"></span>
-        {{ durationLabel() }}
+        <span class="stat"><strong>{{ durationLabel() }}</strong></span>
       }
     </p>
   </div>
@@ -17,11 +16,12 @@
   <button
     type="button"
     class="play-fab"
+    appMagnetic="8"
     (click)="playAll()"
     [disabled]="!songs().length"
     [attr.aria-label]="playingHere() ? 'Pausa' : 'Riproduci tutto'"
   >
-    <app-icon [name]="playingHere() ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="22" />
+    <app-icon [name]="playingHere() ? 'pause' : 'play'" [filled]="true" [stroke]="0" [size]="24" />
   </button>
   <button
     type="button"
@@ -33,24 +33,37 @@
   >
     <app-icon name="shuffle" [size]="20" />
   </button>
+  <span class="spacer"></span>
+  @if (library.liked().length) {
+    <div class="segmented" role="group" aria-label="Vista">
+      <button type="button" [class.on]="layout.view() === 'grid'" (click)="layout.setView('grid')" aria-label="Griglia" title="Griglia">
+        <app-icon name="grid" [size]="16" />
+      </button>
+      <button type="button" [class.on]="layout.view() === 'list'" (click)="layout.setView('list')" aria-label="Lista" title="Lista">
+        <app-icon name="list" [size]="16" />
+      </button>
+    </div>
+  }
 </div>
 
 @if (library.loading() && !library.loaded()) {
   <app-song-list-skeleton />
 } @else if (!library.liked().length) {
   <div class="empty-state">
-    <span class="empty-icon"><app-icon name="heart" [size]="30" /></span>
+    <span class="empty-icon"><app-icon name="heart" [size]="32" /></span>
     <h2>Ancora nessun preferito</h2>
-    <p>Tocca il cuore accanto a un brano per ritrovarlo qui in un attimo.</p>
+    <p>Tocca il cuore su un brano per ritrovarlo qui in un attimo.</p>
     <a routerLink="/" class="btn btn-secondary">Vai alla libreria</a>
   </div>
 } @else if (!songs().length) {
   <div class="empty-state">
-    <span class="empty-icon"><app-icon name="search" [size]="30" /></span>
+    <span class="empty-icon"><app-icon name="search" [size]="32" /></span>
     <h2>Nessun risultato</h2>
     <p>Nessun preferito corrisponde a “{{ library.query() }}”.</p>
     <button type="button" class="btn btn-secondary" (click)="library.query.set('')">Azzera ricerca</button>
   </div>
+} @else if (layout.view() === 'grid') {
+  <app-song-grid [songs]="songs()" />
 } @else {
   <app-song-list [songs]="songs()" />
 }

@@ -10,7 +10,7 @@ import { Icon } from '../icon/icon';
     <button
       type="button"
       class="btn-icon toggle"
-      (click)="theme.toggle()"
+      (click)="toggle($event)"
       [attr.aria-label]="label()"
       [attr.title]="label()"
     >
@@ -23,9 +23,9 @@ import { Icon } from '../icon/icon';
   styles: `
     .toggle { overflow: hidden; }
     .swap { display: grid; place-items: center; }
-    .swap app-icon { grid-area: 1 / 1; transition: transform 0.45s var(--ease), opacity 0.3s; }
-    .swap app-icon:last-child { transform: translateY(120%) rotate(-90deg); opacity: 0; }
-    .swap.dark app-icon:first-child { transform: translateY(-120%) rotate(90deg); opacity: 0; }
+    .swap app-icon { grid-area: 1 / 1; transition: transform 0.6s var(--spring), opacity 0.3s; }
+    .swap app-icon:last-child { transform: translateY(130%) rotate(-120deg); opacity: 0; }
+    .swap.dark app-icon:first-child { transform: translateY(-130%) rotate(120deg); opacity: 0; }
     .swap.dark app-icon:last-child { transform: none; opacity: 1; }
   `,
 })
@@ -33,4 +33,9 @@ export class ThemeToggle {
   protected readonly theme = inject(ThemeService);
   protected readonly isDark = computed(() => this.theme.theme() === 'dark');
   protected readonly label = computed(() => (this.isDark() ? 'Passa al tema chiaro' : 'Passa al tema scuro'));
+
+  protected toggle(event: MouseEvent): void {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.theme.toggle({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  }
 }

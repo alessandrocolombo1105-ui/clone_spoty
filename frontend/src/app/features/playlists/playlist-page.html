@@ -9,7 +9,7 @@
   </div>
 } @else if (playlist(); as pl) {
   <section class="page-hero">
-    <div class="hero-art playlist"><app-icon name="list-music" [size]="64" [stroke]="1.5" /></div>
+    <app-cover-stack [songs]="allSongs()" icon="list-music" variant="playlist" />
     <div>
       <span class="eyebrow">Playlist</span>
       <h1>{{ pl.name }}</h1>
@@ -17,10 +17,9 @@
         <p class="hero-description">{{ pl.description }}</p>
       }
       <p class="hero-meta">
-        {{ countLabel() }}
+        <span class="stat"><strong>{{ allSongs().length }}</strong> brani</span>
         @if (allSongs().length) {
-          <span class="dot"></span>
-          {{ durationLabel() }}
+          <span class="stat"><strong>{{ durationLabel() }}</strong></span>
         }
       </p>
     </div>
@@ -30,6 +29,7 @@
     <button
       type="button"
       class="play-fab"
+      appMagnetic="8"
       (click)="playAll()"
       [disabled]="!songs().length"
       [attr.aria-label]="playingHere() ? 'Pausa' : 'Riproduci playlist'"

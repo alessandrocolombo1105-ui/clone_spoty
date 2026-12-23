@@ -1,0 +1,221 @@
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: #050508;
+  animation: portal-open 1.05s cubic-bezier(0.7, 0, 0.2, 1) both;
+
+  &.out {
+    animation: portal-close 0.95s var(--ease) both;
+
+    .content {
+      animation: content-out 0.6s var(--ease) both;
+    }
+  }
+}
+
+// Il liquido si apre a cerchio dal punto in cui si è cliccato
+@keyframes portal-open {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--x) var(--y));
+  }
+}
+
+@keyframes portal-close {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.15);
+    filter: blur(28px) saturate(140%);
+  }
+}
+
+@keyframes content-out {
+  to {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.96);
+    filter: blur(8px);
+  }
+}
+
+.portal-liquid {
+  position: absolute;
+  inset: 0;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgb(5 5 8 / 0.15), rgb(5 5 8 / 0.55));
+}
+
+// Onde d'urto che partono dal bottone
+.rings i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 40vmax;
+  height: 40vmax;
+  margin: -20vmax 0 0 -20vmax;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.5);
+  opacity: 0;
+  animation: ring 1.6s var(--ease) forwards;
+
+  &:nth-child(2) {
+    animation-delay: 0.18s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.36s;
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 10px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    0 20px 50px -12px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(20px);
+  animation: mark-in 0.9s var(--spring) both 0.2s;
+
+  i {
+    width: 6px;
+    border-radius: 4px;
+    background: #fff;
+    animation: dance 0.9s ease-in-out infinite;
+
+    &:nth-child(1) {
+      height: 18px;
+    }
+
+    &:nth-child(2) {
+      height: 34px;
+      animation-delay: -0.25s;
+    }
+
+    &:nth-child(3) {
+      height: 26px;
+      animation-delay: -0.5s;
+    }
+
+    &:nth-child(4) {
+      height: 14px;
+      animation-delay: -0.75s;
+    }
+  }
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+}
+
+@keyframes dance {
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+
+.title {
+  font-size: clamp(48px, 9vw, 128px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  text-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+
+  span {
+    display: inline-block;
+    animation: letter-in 0.9s var(--spring) both;
+    animation-delay: calc(0.35s + var(--i) * 0.035s);
+  }
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%) rotate(10deg) scale(0.8);
+    filter: blur(12px);
+  }
+}
+
+.subtitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(20px, 2.4vw, 30px);
+  color: rgb(255 255 255 / 0.85);
+  animation: rise-in 0.8s var(--ease) both 0.75s;
+}
+
+.bar {
+  width: 160px;
+  height: 3px;
+  margin-top: 14px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.2);
+  overflow: hidden;
+  animation: rise-in 0.6s var(--ease) both 0.9s;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #fff;
+    box-shadow: 0 0 12px #fff;
+    animation: fill 1.5s cubic-bezier(0.65, 0, 0.35, 1) both 0.6s;
+  }
+}
+
+@keyframes fill {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
+  }
+}

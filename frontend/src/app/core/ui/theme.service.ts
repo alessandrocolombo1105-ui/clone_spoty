@@ -4,11 +4,14 @@ export type Theme = 'light' | 'dark';
 
 const THEME_KEY = 'cs.theme';
 
-type DocumentWithTransitions = Document & { startViewTransition?: (update: () => void) => unknown };
+interface ViewTransition {
+  finished: Promise<void>;
+}
+type DocumentWithTransitions = Document & { startViewTransition?: (update: () => void) => ViewTransition };
 
 /**
  * Tema chiaro/scuro. Il valore iniziale viene già applicato da uno script in index.html
- * (evita il "lampo" bianco al caricamento); qui lo si legge e lo si cambia.
+ * (evita il "lampo" di colore al caricamento); qui lo si legge e lo si cambia.
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -18,16 +21,30 @@ export class ThemeService {
     this.apply(this.theme());
   }
 
-  toggle(): void {
+  /** Cambia tema; se si passa il punto del click, il nuovo tema si apre come un cerchio da lì. */
+  toggle(origin?: { x: number; y: number }): void {
     const next: Theme = this.theme() === 'dark' ? 'light' : 'dark';
     const doc = document as DocumentWithTransitions;
+    const root = document.documentElement;
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const update = () => {
       this.apply(next);
       this.theme.set(next);
     };
-    if (doc.startViewTransition && !reduceMotion) doc.startViewTransition(update);
-    else update();
+
+    if (doc.startViewTransition && !reduceMotion) {
+      const x = origin?.x ?? innerWidth / 2;
+      const y = origin?.y ?? 0;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.style.setProperty('--vt-x', `${x}px`);
+      root.style.setProperty('--vt-y', `${y}px`);
+      root.style.setProperty('--vt-r', `${radius}px`);
+      root.classList.add('theme-reveal');
+      doc.startViewTransition(update).finished.finally(() => root.classList.remove('theme-reveal'));
+    } else {
+      update();
+    }
+
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
